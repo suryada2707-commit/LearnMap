@@ -1,0 +1,599 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Students | LearnMap</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+
+    <script src="../js/auth.js"></script>
+
+    <script>
+        checkLogin();
+    </script>
+
+    <style>
+        /* =================================
+           STUDENTS PAGE
+        ================================= */
+
+        .student-page {
+            max-width: 1400px;
+            margin: auto;
+            width: 100%;
+        }
+
+        .student-page .welcome-section {
+            margin-bottom: 25px;
+        }
+
+        .student-page .panel {
+            border: 1px solid #e8edf5;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .student-page .panel:hover {
+            box-shadow: 0 7px 22px rgba(15, 23, 42, 0.055);
+        }
+
+        .student-page .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .student-page .panel-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #172554;
+            margin-bottom: 6px;
+        }
+
+        .student-page .panel-header p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        /* =================================
+           STUDENT FORM
+        ================================= */
+
+        .form-panel {
+            margin-bottom: 25px;
+        }
+
+        .student-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 650;
+            color: #475569;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 14px;
+            border: 1px solid #dfe5ee;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            color: #1e293b;
+            background: #ffffff;
+            transition: border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .form-group input::placeholder {
+            color: #a0aec0;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+        }
+
+        .form-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 5px;
+        }
+
+        .student-page .primary-button {
+            min-height: 44px;
+            padding: 11px 22px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .student-page .primary-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(37, 99, 235, 0.18);
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .message.error {
+            color: #dc2626;
+        }
+
+        .message.success {
+            color: #16a34a;
+        }
+
+        /* =================================
+           STUDENT TOOLBAR
+        ================================= */
+
+        .student-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin: 22px 0;
+            flex-wrap: wrap;
+        }
+
+        .student-toolbar input {
+            padding: 12px 15px;
+            width: 320px;
+            max-width: 100%;
+            min-height: 44px;
+            border: 1px solid #dfe5ee;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+
+        .student-toolbar input:focus {
+            background: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
+        }
+
+        #studentCount {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            background: #eff6ff;
+            padding: 9px 14px;
+            border-radius: 20px;
+        }
+
+        /* =================================
+           STUDENT TABLE
+        ================================= */
+
+        .student-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #edf0f5;
+            border-radius: 12px;
+        }
+
+        .student-table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        .student-table th,
+        .student-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
+        }
+
+        .student-table th {
+            color: #64748b;
+            font-weight: 650;
+            background: #f8fafc;
+            white-space: nowrap;
+            letter-spacing: 0.2px;
+        }
+
+        .student-table td {
+            color: #334155;
+            background: #ffffff;
+        }
+
+        .student-table tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .student-table tbody tr:hover td {
+            background: #f8fbff;
+        }
+
+        .student-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .delete-button {
+            border: none;
+            background: #fff1f2;
+            color: #e11d48;
+            padding: 8px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .delete-button:hover {
+            background: #ffe4e6;
+            transform: translateY(-1px);
+        }
+
+        .empty-table {
+            text-align: center;
+            padding: 35px;
+            color: #929cad;
+        }
+
+        /* =================================
+           RESPONSIVE DESIGN
+        ================================= */
+
+        @media (max-width: 900px) {
+            .student-page .panel {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .student-form {
+                grid-template-columns: 1fr;
+                gap: 17px;
+            }
+
+            .student-toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .student-toolbar input {
+                width: 100%;
+            }
+
+            #studentCount {
+                align-self: flex-start;
+            }
+
+            .form-actions {
+                justify-content: stretch;
+            }
+
+            .form-actions button {
+                width: 100%;
+            }
+
+            .student-page .panel {
+                padding: 17px;
+                border-radius: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <img
+                src="/images/learnmap-logo.png"
+                alt="LearnMap Logo"
+                class="sidebar-logo"
+            >
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+
+            <a href="../index.html" class="nav-item">
+                <span>◫</span> Dashboard
+            </a>
+
+            <a href="students.html" class="nav-item active">
+                <span>♙</span> Students
+            </a>
+
+            <a href="assessments.html" class="nav-item">
+                <span>▤</span> Assessments
+            </a>
+
+            <a href="learning-gaps.html" class="nav-item">
+                <span>◎</span> Learning Gaps
+            </a>
+
+            <a href="interventions.html" class="nav-item">
+                <span>✦</span> Interventions
+            </a>
+
+            <a href="worksheets.html" class="nav-item">
+                <span>▧</span> Worksheets
+            </a>
+
+            <a href="progress.html" class="nav-item">
+                <span>◷</span> Progress Tracking
+            </a>
+
+            <a href="class-progress.html" class="nav-item">
+                <span>▥</span> Class Progress
+            </a>
+
+        </nav>
+
+        <!-- TEACHER PROFILE -->
+        <div class="sidebar-bottom">
+
+            <div class="teacher-card">
+
+                <div class="avatar" id="staffAvatar">T</div>
+
+                <div>
+                    <h4 id="staffName">Teacher</h4>
+                    <p id="staffSchool">Classroom workspace</p>
+                </div>
+
+            </div>
+
+            <button class="logout-button" onclick="logout()">
+                Logout
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content student-page">
+
+        <!-- PAGE HEADER -->
+        <header class="topbar">
+
+            <div>
+                <p class="breadcrumb">Workspace / Students</p>
+                <h1>Student Management</h1>
+            </div>
+
+        </header>
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div>
+                <h2>Manage your classroom</h2>
+
+                <p>
+                    Add and manage student records for learning assessments.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- ADD STUDENT FORM -->
+        <section class="panel form-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>＋ Add a Student</h3>
+                    <p>Enter the student's classroom details</p>
+                </div>
+
+            </div>
+
+            <form id="studentForm" class="student-form">
+
+                <div class="form-group">
+
+                    <label for="name">Student Name *</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        placeholder="Enter student name"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="registerNumber">Register Number *</label>
+
+                    <input
+                        type="text"
+                        id="registerNumber"
+                        placeholder="Enter register number"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="grade">Grade *</label>
+
+                    <select id="grade" required>
+
+                        <option value="">Select grade</option>
+                        <option value="1">Grade 1</option>
+                        <option value="2">Grade 2</option>
+                        <option value="3">Grade 3</option>
+                        <option value="4">Grade 4</option>
+                        <option value="5">Grade 5</option>
+                        <option value="6">Grade 6</option>
+                        <option value="7">Grade 7</option>
+                        <option value="8">Grade 8</option>
+                        <option value="9">Grade 9</option>
+                        <option value="10">Grade 10</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="section">Section</label>
+
+                    <input
+                        type="text"
+                        id="section"
+                        placeholder="e.g. A"
+                    >
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="primary-button">
+                        + Add Student
+                    </button>
+
+                </div>
+
+            </form>
+
+            <div id="formMessage" class="message"></div>
+
+        </section>
+
+        <!-- STUDENT LIST -->
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Student List</h3>
+                    <p>Registered students in this classroom</p>
+                </div>
+
+            </div>
+
+            <!-- SEARCH AND COUNT -->
+            <div class="student-toolbar">
+
+                <input
+                    type="search"
+                    id="searchStudent"
+                    placeholder="Search by name or register number..."
+                >
+
+                <span id="studentCount">0 students</span>
+
+            </div>
+
+            <!-- STUDENT TABLE -->
+            <div class="student-table-wrapper">
+
+                <table class="student-table">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Register Number</th>
+                            <th>Grade</th>
+                            <th>Section</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTableBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+
+            <p>LearnMap · Invisible Learning Gap Mapper</p>
+
+            <p>
+                Measure · Understand · Intervene · Reassess · Adapt
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- TEACHER INFORMATION -->
+<script>
+
+    const loggedInStaff = JSON.parse(
+        localStorage.getItem('learnmapStaff') || '{}'
+    );
+
+    if (loggedInStaff.staffName) {
+
+        document.getElementById('staffName').textContent =
+            loggedInStaff.staffName;
+
+        document.getElementById('staffAvatar').textContent =
+            loggedInStaff.staffName.charAt(0).toUpperCase();
+
+    }
+
+    if (loggedInStaff.schoolName) {
+
+        document.getElementById('staffSchool').textContent =
+            loggedInStaff.schoolName;
+
+    }
+
+</script>
+
+<!-- EXISTING STUDENT FUNCTIONALITY -->
+<script src="../js/students.js"></script>
+
+</body>
+</html>

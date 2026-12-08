@@ -1,0 +1,504 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Progress | LearnMap</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Class Progress - Page-specific enhancements */
+
+        .class-progress-page .welcome-section {
+            margin-bottom: 25px;
+        }
+
+        .class-progress-page .welcome-section h2 {
+            margin-bottom: 8px;
+        }
+
+        .class-progress-page .welcome-section p {
+            color: #718096;
+        }
+
+        .class-progress-page .primary-button {
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .class-progress-page .primary-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 14px rgba(37, 99, 235, 0.18);
+        }
+
+        .class-progress-page .stats-grid {
+            margin-bottom: 25px;
+        }
+
+        .class-progress-page .stat-card {
+            border: 1px solid #edf0f5;
+            border-radius: 15px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .class-progress-page .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(30, 41, 59, 0.07);
+        }
+
+        .class-progress-page .stat-card h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 14px 0 6px;
+            color: #1e293b;
+        }
+
+        .class-progress-page .dashboard-grid {
+            gap: 22px;
+            margin-bottom: 25px;
+        }
+
+        .class-progress-page .panel {
+            border: 1px solid #edf0f5;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(30, 41, 59, 0.035);
+        }
+
+        .class-progress-page .panel-header {
+            margin-bottom: 20px;
+        }
+
+        .class-progress-page .panel-header h3 {
+            color: #1e293b;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .class-progress-page .panel-header p {
+            color: #8490a3;
+            font-size: 13px;
+        }
+
+        .class-progress-page .class-chart-container {
+            position: relative;
+            width: 100%;
+            min-height: 280px;
+        }
+
+        .class-progress-page .class-overview-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .class-progress-page .overview-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 4px;
+            border-bottom: 1px solid #f0f2f6;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .class-progress-page .overview-item:last-child {
+            border-bottom: none;
+        }
+
+        .class-progress-page .overview-item strong {
+            margin-left: auto;
+            color: #1e293b;
+            font-size: 17px;
+        }
+
+        .class-progress-page .overview-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .class-progress-page .priority-indicator {
+            background: #f97316;
+        }
+
+        .class-progress-page .developing-indicator {
+            background: #eab308;
+        }
+
+        .class-progress-page .strong-indicator {
+            background: #22c55e;
+        }
+
+        .class-progress-page .unassessed-indicator {
+            background: #94a3b8;
+        }
+
+        .class-progress-page .class-table-panel {
+            padding: 22px;
+            overflow: hidden;
+        }
+
+        .class-progress-page .class-table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .class-progress-page .class-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 850px;
+        }
+
+        .class-progress-page .class-table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+            padding: 15px 14px;
+            white-space: nowrap;
+            border-bottom: 1px solid #e9edf3;
+        }
+
+        .class-progress-page .class-table td {
+            padding: 15px 14px;
+            font-size: 13px;
+            color: #475569;
+            border-bottom: 1px solid #f0f2f6;
+        }
+
+        .class-progress-page .class-table tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .class-progress-page .class-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .class-progress-page .class-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .class-progress-page footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            .class-progress-page .welcome-section {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .class-progress-page .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .class-progress-page .class-table-panel {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <img
+                src="/images/learnmap-logo.png"
+                alt="LearnMap Logo"
+                class="sidebar-logo"
+            >
+        </div>
+
+        <p class="nav-label">MAIN MENU</p>
+
+        <nav>
+            <a href="../index.html" class="nav-item">
+                Dashboard
+            </a>
+
+            <a href="students.html" class="nav-item">
+                Students
+            </a>
+
+            <a href="assessments.html" class="nav-item">
+                Assessments
+            </a>
+
+            <a href="learning-gaps.html" class="nav-item">
+                Learning Gaps
+            </a>
+
+            <a href="interventions.html" class="nav-item">
+                Interventions
+            </a>
+
+            <a href="worksheets.html" class="nav-item">
+                Worksheets
+            </a>
+
+            <a href="progress.html" class="nav-item">
+                Progress Tracking
+            </a>
+
+            <a href="class-progress.html" class="nav-item active">
+                Class Progress
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="teacher-card">
+                <div class="avatar">T</div>
+
+                <div>
+                    <h4>Teacher</h4>
+                    <p>Learning Monitor</p>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content class-progress-page">
+
+        <!-- Header -->
+        <div class="topbar">
+
+            <div>
+                <p class="breadcrumb">
+                    LearnMap / Class Progress
+                </p>
+
+                <h1>Class Progress</h1>
+            </div>
+
+            <div class="topbar-right">
+                <span class="status-dot"></span>
+                System Active
+            </div>
+
+        </div>
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+
+            <div>
+                <h2>Class Learning Overview</h2>
+
+                <p>
+                    Monitor student performance and identify learning support needs.
+                </p>
+            </div>
+
+            <button class="primary-button" id="refreshButton">
+                Refresh Data
+            </button>
+
+        </section>
+
+        <!-- Summary Cards -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-header">
+                    <span>Total Students</span>
+                    <div class="stat-icon blue">S</div>
+                </div>
+
+                <h2 id="totalStudents">--</h2>
+
+                <p class="stat-description">
+                    Registered students
+                </p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-header">
+                    <span>Class Average</span>
+                    <div class="stat-icon purple">%</div>
+                </div>
+
+                <h2 id="classAverage">--</h2>
+
+                <p class="stat-description">
+                    Latest assessed performance
+                </p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-header">
+                    <span>Priority Support</span>
+                    <div class="stat-icon orange">!</div>
+                </div>
+
+                <h2 id="priorityCount">--</h2>
+
+                <p class="stat-description">
+                    Students below 60%
+                </p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-header">
+                    <span>Assessed</span>
+                    <div class="stat-icon green">A</div>
+                </div>
+
+                <h2 id="assessedCount">--</h2>
+
+                <p class="stat-description">
+                    Students with assessments
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Performance Distribution -->
+        <section class="dashboard-grid">
+
+            <!-- Chart -->
+            <div class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Student Performance Distribution</h3>
+
+                        <p>
+                            Distribution by prototype support category
+                        </p>
+                    </div>
+                </div>
+
+                <div class="class-chart-container">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+
+            </div>
+
+            <!-- Class Overview -->
+            <div class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Class Overview</h3>
+
+                        <p>
+                            Student support distribution
+                        </p>
+                    </div>
+                </div>
+
+                <div class="class-overview-list">
+
+                    <div class="overview-item">
+                        <span class="overview-indicator priority-indicator"></span>
+                        <span>Priority Support</span>
+                        <strong id="priorityOverview">0</strong>
+                    </div>
+
+                    <div class="overview-item">
+                        <span class="overview-indicator developing-indicator"></span>
+                        <span>Developing</span>
+                        <strong id="developingOverview">0</strong>
+                    </div>
+
+                    <div class="overview-item">
+                        <span class="overview-indicator strong-indicator"></span>
+                        <span>Strong</span>
+                        <strong id="strongOverview">0</strong>
+                    </div>
+
+                    <div class="overview-item">
+                        <span class="overview-indicator unassessed-indicator"></span>
+                        <span>Not Assessed</span>
+                        <strong id="unassessedOverview">0</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Student Performance Table -->
+        <section class="panel class-table-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Student Performance</h3>
+
+                    <p>
+                        Latest assessment results of all registered students
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="class-table-container">
+
+                <table class="class-table">
+
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Grade</th>
+                            <th>Literacy</th>
+                            <th>Numeracy</th>
+                            <th>Overall</th>
+                            <th>Assessment Date</th>
+                            <th>Status</th>
+                            <th>View</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="classStudentTable">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>LearnMap – Invisible Learning Gap Mapper</p>
+            <p>Class-wide Learning Monitoring</p>
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- Existing Class Progress Functionality -->
+<script src="../js/classProgress.js"></script>
+
+</body>
+</html>

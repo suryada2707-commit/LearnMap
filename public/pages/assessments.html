@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessments | LearnMap</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="../js/auth.js"></script>
+    <script>
+        checkLogin();
+    </script>
+
+    <style>
+        .assessment-page {
+            max-width: 1400px;
+            width: 100%;
+            margin: auto;
+        }
+
+        .assessment-page .panel {
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 16px;
+            padding: 26px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+        }
+
+        .assessment-page .panel-header {
+            margin-bottom: 22px;
+        }
+
+        .assessment-page .panel-header h3 {
+            font-size: 18px;
+            color: #172554;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .assessment-page .panel-header p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .assessment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .assessment-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .assessment-field {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .assessment-field label {
+            font-weight: 650;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .assessment-field input,
+        .assessment-field select {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 14px;
+            border: 1px solid #dfe5ee;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #1e293b;
+            background: #fff;
+            outline: none;
+        }
+
+        .assessment-field input:focus,
+        .assessment-field select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+        }
+
+        .metric-section {
+            margin-top: 0;
+        }
+
+        .metric-section > .panel-header {
+            margin-bottom: 20px;
+        }
+
+        .metric-group {
+            margin-bottom: 28px;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .metric-group h4 {
+            padding: 15px 18px;
+            margin: 0;
+            color: #2563eb;
+            background: #f5f8ff;
+            border-bottom: 1px solid #e8edf5;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .metric-header {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr);
+            gap: 18px;
+            padding: 12px 18px;
+            background: #f8fafc;
+            color: #7b8798;
+            font-size: 12px;
+            font-weight: 650;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .metric-row {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr);
+            gap: 18px;
+            align-items: center;
+            padding: 16px 18px;
+            border-bottom: 1px solid #edf0f5;
+            transition: background 0.2s ease;
+        }
+
+        .metric-row:hover {
+            background: #f8fbff;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-name {
+            font-weight: 650;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .metric-description {
+            color: #8994a5;
+            font-size: 12px;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        .metric-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric-inputs input {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 11px 12px;
+            border: 1px solid #dfe5ee;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .metric-inputs input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
+        }
+
+        .assessment-actions {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 5px;
+        }
+
+        .assessment-page .primary-button {
+            min-height: 46px;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 650;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .assessment-page .primary-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(37, 99, 235, 0.18);
+        }
+
+        .assessment-page .primary-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .assessment-message {
+            margin-top: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .assessment-message.success {
+            color: #16a34a;
+        }
+
+        .assessment-message.error {
+            color: #dc2626;
+        }
+
+        @media (max-width: 700px) {
+            .assessment-page .panel {
+                padding: 18px;
+            }
+
+            .assessment-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .metric-row,
+            .metric-header {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 13px;
+            }
+
+            .assessment-actions {
+                justify-content: stretch;
+            }
+
+            .assessment-actions button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .metric-inputs {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <img
+                src="/images/learnmap-logo.png"
+                alt="LearnMap Logo"
+                class="sidebar-logo"
+            >
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a href="../index.html" class="nav-item">
+                <span>◫</span> Dashboard
+            </a>
+
+            <a href="students.html" class="nav-item">
+                <span>♙</span> Students
+            </a>
+
+            <a href="assessments.html" class="nav-item active">
+                <span>▤</span> Assessments
+            </a>
+
+            <a href="learning-gaps.html" class="nav-item">
+                <span>◎</span> Learning Gaps
+            </a>
+
+            <a href="interventions.html" class="nav-item">
+                <span>✦</span> Interventions
+            </a>
+
+            <a href="worksheets.html" class="nav-item">
+                <span>▧</span> Worksheets
+            </a>
+
+            <a href="progress.html" class="nav-item">
+                <span>◷</span> Progress Tracking
+            </a>
+
+            <a href="class-progress.html" class="nav-item">
+                <span>▥</span> Class Progress
+            </a>
+        </nav>
+
+        <!-- TEACHER PROFILE -->
+        <div class="sidebar-bottom">
+            <div class="teacher-card">
+                <div class="avatar" id="staffAvatar">T</div>
+                <div>
+                    <h4 id="staffName">Teacher</h4>
+                    <p id="staffSchool">Classroom workspace</p>
+                </div>
+            </div>
+
+            <button class="logout-button" onclick="logout()">
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content assessment-page">
+
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">Workspace / Assessments</p>
+                <h1>Assessment Center</h1>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <h2>Evaluate foundational learning</h2>
+                <p>
+                    Record skill-wise assessment results for each student.
+                </p>
+            </div>
+        </section>
+
+        <!-- NEW ASSESSMENT -->
+        <section class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3>New Assessment</h3>
+                    <p>
+                        Record the student's performance metric by metric.
+                    </p>
+                </div>
+            </div>
+
+            <form id="assessmentForm" class="assessment-form">
+
+                <!-- STUDENT AND ASSESSMENT DETAILS -->
+                <div class="assessment-grid">
+
+                    <div class="assessment-field">
+                        <label for="studentSelect">Select Student *</label>
+                        <select id="studentSelect" required>
+                            <option value="">Loading students...</option>
+                        </select>
+                    </div>
+
+                    <div class="assessment-field">
+                        <label for="assessmentType">Assessment Type *</label>
+                        <select id="assessmentType" required>
+                            <option value="Baseline">Baseline</option>
+                            <option value="Weekly" selected>Weekly</option>
+                            <option value="Focused">Focused</option>
+                            <option value="Reassessment">Reassessment</option>
+                        </select>
+                    </div>
+
+                    <div class="assessment-field">
+                        <label for="assessmentDate">Assessment Date *</label>
+                        <input type="date" id="assessmentDate" required>
+                    </div>
+
+                    <div class="assessment-field">
+                        <label for="assessmentNotes">Notes</label>
+                        <input
+                            type="text"
+                            id="assessmentNotes"
+                            placeholder="Optional teacher notes"
+                        >
+                    </div>
+
+                </div>
+
+                <!-- LEARNING METRICS -->
+                <div class="metric-section">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Learning Metrics</h3>
+                            <p>
+                                Enter the correct answers and total questions
+                                separately for each skill. Leave a skill blank
+                                if it was not assessed.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="metricsContainer">
+                        <p>Loading learning metrics...</p>
+                    </div>
+
+                </div>
+
+                <!-- SUBMIT -->
+                <div class="assessment-actions">
+                    <button type="submit" class="primary-button">
+                        Save Assessment
+                    </button>
+                </div>
+
+            </form>
+
+            <div id="assessmentMessage" class="assessment-message"></div>
+        </section>
+
+        <footer>
+            <p>LearnMap · Invisible Learning Gap Mapper</p>
+            <p>Measure · Understand · Intervene · Reassess · Adapt</p>
+        </footer>
+
+    </main>
+</div>
+
+<!-- STAFF INFORMATION -->
+<script>
+    const loggedInStaff = JSON.parse(
+        localStorage.getItem('learnmapStaff') || '{}'
+    );
+
+    if (loggedInStaff.staffName) {
+        document.getElementById('staffName').textContent =
+            loggedInStaff.staffName;
+
+        document.getElementById('staffAvatar').textContent =
+            loggedInStaff.staffName.charAt(0).toUpperCase();
+    }
+
+    if (loggedInStaff.schoolName) {
+        document.getElementById('staffSchool').textContent =
+            loggedInStaff.schoolName;
+    }
+</script>
+
+<script src="../js/assessments.js"></script>
+</body>
+</html>

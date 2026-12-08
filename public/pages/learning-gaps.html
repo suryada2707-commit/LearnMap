@@ -1,0 +1,678 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Learning Gap Analysis | LearnMap</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+
+    <script src="../js/auth.js"></script>
+
+    <script>
+        checkLogin();
+    </script>
+
+    <style>
+        /* =================================
+           LEARNING GAP PAGE
+        ================================= */
+
+        .gap-page {
+            max-width: 1400px;
+            width: 100%;
+            margin: auto;
+        }
+
+        .gap-page .panel,
+        .domain-panel,
+        .summary-card {
+            background: #ffffff;
+            border: 1px solid #e8edf5;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+        }
+
+        /* STUDENT SELECTION */
+
+        .analysis-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 0;
+            padding: 22px 24px;
+        }
+
+        .analysis-toolbar h3 {
+            font-size: 17px;
+            color: #172554;
+            margin-bottom: 6px;
+        }
+
+        .analysis-toolbar select {
+            min-width: 280px;
+            max-width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #dfe5ee;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .analysis-toolbar select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+        }
+
+        .assessment-info {
+            color: #718096;
+            font-size: 13px;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* =================================
+           SUMMARY CARDS
+        ================================= */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .summary-card {
+            position: relative;
+            padding: 23px;
+            overflow: hidden;
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+        }
+
+        .summary-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #3b82f6;
+        }
+
+        .summary-card:nth-child(2)::before {
+            background: #16a34a;
+        }
+
+        .summary-card:nth-child(3)::before {
+            background: #f59e0b;
+        }
+
+        .summary-card:nth-child(4)::before {
+            background: #ef4444;
+        }
+
+        .summary-card h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #718096;
+            margin-bottom: 13px;
+        }
+
+        .summary-card h2 {
+            font-size: 30px;
+            font-weight: 750;
+            color: #1e293b;
+            margin-bottom: 7px;
+        }
+
+        .summary-card p {
+            font-size: 12px;
+            color: #8994a5;
+        }
+
+        /* =================================
+           SUPPORT SUMMARY
+        ================================= */
+
+        .support-summary {
+            background: #fff8ef;
+            border: 1px solid #fed7aa;
+            border-radius: 15px;
+            padding: 23px 25px;
+            margin-bottom: 25px;
+        }
+
+        .support-summary h3 {
+            margin-bottom: 10px;
+            color: #9a3412;
+            font-size: 17px;
+        }
+
+        .support-summary p {
+            color: #7c4a1d;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* =================================
+           LITERACY AND NUMERACY
+        ================================= */
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-bottom: 25px;
+            align-items: start;
+        }
+
+        .domain-panel {
+            padding: 24px;
+            min-width: 0;
+        }
+
+        .domain-heading {
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .domain-heading h3 {
+            font-size: 19px;
+            color: #172554;
+            margin-bottom: 6px;
+        }
+
+        .domain-heading p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        /* METRIC CARDS */
+
+        .metric-card {
+            border: 1px solid #edf0f5;
+            border-radius: 12px;
+            padding: 17px;
+            margin-bottom: 15px;
+            background: #ffffff;
+            transition: border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .metric-card:hover {
+            border-color: #dbeafe;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .metric-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .metric-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: flex-start;
+            margin-bottom: 13px;
+        }
+
+        .metric-name {
+            font-weight: 650;
+            font-size: 14px;
+            color: #334155;
+            line-height: 1.5;
+        }
+
+        .metric-score {
+            font-weight: 750;
+            font-size: 14px;
+            color: #1e293b;
+            white-space: nowrap;
+        }
+
+        .metric-description {
+            color: #8994a5;
+            font-size: 12px;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        /* PROGRESS BAR */
+
+        .progress-track {
+            height: 9px;
+            width: 100%;
+            background: #edf1f7;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        .strong-fill {
+            background: #16a34a;
+        }
+
+        .developing-fill {
+            background: #f59e0b;
+        }
+
+        .support-fill {
+            background: #ef4444;
+        }
+
+        /* METRIC STATUS */
+
+        .metric-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 13px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .strong-badge {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .developing-badge {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .support-badge {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .score-details {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        /* =================================
+           MESSAGES AND EMPTY STATES
+        ================================= */
+
+        .analysis-message {
+            padding: 15px 18px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .analysis-message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .analysis-message.info {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 20px;
+            color: #718096;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #334155;
+            font-size: 18px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* =================================
+           RESPONSIVE DESIGN
+        ================================= */
+
+        @media (max-width: 1100px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .analysis-toolbar {
+                align-items: stretch;
+                padding: 18px;
+            }
+
+            .analysis-toolbar select {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .domain-panel {
+                padding: 17px;
+            }
+
+            .summary-card {
+                padding: 19px;
+            }
+
+            .support-summary {
+                padding: 18px;
+            }
+
+            .metric-card {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <img
+                src="/images/learnmap-logo.png"
+                alt="LearnMap Logo"
+                class="sidebar-logo"
+            >
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+
+            <a href="../index.html" class="nav-item">
+                <span>◫</span> Dashboard
+            </a>
+
+            <a href="students.html" class="nav-item">
+                <span>♙</span> Students
+            </a>
+
+            <a href="assessments.html" class="nav-item">
+                <span>▤</span> Assessments
+            </a>
+
+            <a href="learning-gaps.html" class="nav-item active">
+                <span>◎</span> Learning Gaps
+            </a>
+
+            <a href="interventions.html" class="nav-item">
+                <span>✦</span> Interventions
+            </a>
+
+            <a href="worksheets.html" class="nav-item">
+                <span>▧</span> Worksheets
+            </a>
+
+            <a href="progress.html" class="nav-item">
+                <span>◷</span> Progress Tracking
+            </a>
+
+            <a href="class-progress.html" class="nav-item">
+                <span>▥</span> Class Progress
+            </a>
+
+        </nav>
+
+        <!-- TEACHER PROFILE -->
+        <div class="sidebar-bottom">
+
+            <div class="teacher-card">
+
+                <div class="avatar" id="staffAvatar">T</div>
+
+                <div>
+                    <h4 id="staffName">Teacher</h4>
+                    <p id="staffSchool">Classroom workspace</p>
+                </div>
+
+            </div>
+
+            <button class="logout-button" onclick="logout()">
+                Logout
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content gap-page">
+
+        <!-- PAGE HEADER -->
+        <header class="topbar">
+
+            <div>
+                <p class="breadcrumb">Workspace / Learning Gaps</p>
+                <h1>Learning Gap Analysis</h1>
+            </div>
+
+        </header>
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div>
+                <h2>Understand learning needs</h2>
+
+                <p>
+                    Analyse student performance across foundational
+                    literacy and numeracy skills.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- STUDENT SELECTION -->
+        <section class="panel">
+
+            <div class="analysis-toolbar">
+
+                <div>
+                    <h3>Select Student</h3>
+
+                    <p
+                        class="assessment-info"
+                        id="assessmentInfo">
+
+                        Select a student to view analysis.
+
+                    </p>
+                </div>
+
+                <select id="studentSelect">
+                    <option value="">Loading students...</option>
+                </select>
+
+            </div>
+
+        </section>
+
+        <!-- ANALYSIS MESSAGE -->
+        <div id="analysisMessage"></div>
+
+        <!-- SUMMARY CARDS -->
+        <section
+            class="summary-grid"
+            id="summaryGrid"
+            style="display:none;">
+
+            <div class="summary-card">
+                <h4>Metrics Assessed</h4>
+                <h2 id="metricCount">0</h2>
+                <p>Learning skills evaluated</p>
+            </div>
+
+            <div class="summary-card">
+                <h4>Strong Metrics</h4>
+                <h2 id="strongCount">0</h2>
+                <p>80% or above</p>
+            </div>
+
+            <div class="summary-card">
+                <h4>Developing</h4>
+                <h2 id="developingCount">0</h2>
+                <p>60% to 79%</p>
+            </div>
+
+            <div class="summary-card">
+                <h4>Needs Support</h4>
+                <h2 id="supportCount">0</h2>
+                <p>Below 60%</p>
+            </div>
+
+        </section>
+
+        <!-- LEARNING SUPPORT SUMMARY -->
+        <section
+            id="supportSummary"
+            class="support-summary"
+            style="display:none;">
+
+            <h3>Learning Support Focus</h3>
+
+            <p id="supportSummaryText"></p>
+
+        </section>
+
+        <!-- LITERACY AND NUMERACY -->
+        <section
+            class="analysis-grid"
+            id="analysisGrid"
+            style="display:none;">
+
+            <div class="domain-panel">
+
+                <div class="domain-heading">
+                    <h3>Literacy</h3>
+                    <p>Foundational reading skills</p>
+                </div>
+
+                <div id="literacyMetrics"></div>
+
+            </div>
+
+            <div class="domain-panel">
+
+                <div class="domain-heading">
+                    <h3>Numeracy</h3>
+                    <p>Foundational number skills</p>
+                </div>
+
+                <div id="numeracyMetrics"></div>
+
+            </div>
+
+        </section>
+
+        <!-- EMPTY STATE -->
+        <section
+            class="panel"
+            id="emptyState"
+            style="display:none;">
+
+            <div class="empty-state">
+
+                <h3>No assessment available</h3>
+
+                <p>
+                    This student does not have a saved assessment yet.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+
+            <p>LearnMap · Invisible Learning Gap Mapper</p>
+
+            <p>
+                Measure · Understand · Intervene · Reassess · Adapt
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- STAFF INFORMATION -->
+<script>
+
+    const loggedInStaff = JSON.parse(
+        localStorage.getItem('learnmapStaff') || '{}'
+    );
+
+    if (loggedInStaff.staffName) {
+
+        document.getElementById('staffName').textContent =
+            loggedInStaff.staffName;
+
+        document.getElementById('staffAvatar').textContent =
+            loggedInStaff.staffName.charAt(0).toUpperCase();
+
+    }
+
+    if (loggedInStaff.schoolName) {
+
+        document.getElementById('staffSchool').textContent =
+            loggedInStaff.schoolName;
+
+    }
+
+</script>
+
+<!-- EXISTING LEARNING GAP FUNCTIONALITY -->
+<script src="../js/learningGaps.js"></script>
+
+</body>
+</html>

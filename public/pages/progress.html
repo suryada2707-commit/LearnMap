@@ -1,0 +1,696 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Progress Tracking | LearnMap</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* =================================
+           PROGRESS TRACKING PAGE
+        ================================= */
+
+        .progress-page {
+            max-width: 1400px;
+            width: 100%;
+            margin: auto;
+        }
+
+        .progress-page .panel,
+        .progress-page .stat-card {
+            background: #ffffff;
+            border: 1px solid #e8edf5;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+        }
+
+        .progress-panel {
+            padding: 25px;
+            margin-bottom: 24px;
+        }
+
+        .progress-page .panel-header {
+            margin-bottom: 22px;
+        }
+
+        .progress-page .panel-header h3 {
+            color: #172554;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .progress-page .panel-header p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* =================================
+           STUDENT SELECTION
+        ================================= */
+
+        .progress-selection {
+            padding: 23px 25px;
+            margin-bottom: 25px;
+        }
+
+        .progress-select {
+            width: 100%;
+            max-width: 450px;
+            min-height: 46px;
+            padding: 12px 15px;
+            border: 1px solid #dfe5ee;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .progress-select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+        }
+
+        /* =================================
+           STUDENT DETAILS
+        ================================= */
+
+        .student-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        /* =================================
+           STATISTICS
+        ================================= */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .progress-page .stat-card {
+            padding: 22px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .progress-page .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+        }
+
+        .progress-page .stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #3b82f6;
+        }
+
+        .progress-page .stat-card:nth-child(2)::before {
+            background: #8b5cf6;
+        }
+
+        .progress-page .stat-card:nth-child(3)::before {
+            background: #f59e0b;
+        }
+
+        .progress-page .stat-card:nth-child(4)::before {
+            background: #16a34a;
+        }
+
+        .progress-page .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .progress-page .stat-header span {
+            font-size: 13px;
+            color: #718096;
+            font-weight: 600;
+        }
+
+        .progress-page .stat-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .progress-page .stat-icon.blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .progress-page .stat-icon.purple {
+            background: #f3e8ff;
+            color: #9333ea;
+        }
+
+        .progress-page .stat-icon.orange {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        .progress-page .stat-icon.green {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .progress-page .stat-card h2 {
+            font-size: 29px;
+            font-weight: 750;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .progress-page .stat-description {
+            font-size: 12px;
+            color: #8994a5;
+            line-height: 1.5;
+        }
+
+        /* =================================
+           CHART
+        ================================= */
+
+        .progress-chart-container {
+            position: relative;
+            width: 100%;
+            min-height: 300px;
+            height: 350px;
+        }
+
+        #progressChart {
+            max-width: 100%;
+        }
+
+        #chartMessage {
+            color: #718096;
+            font-size: 13px;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        /* =================================
+           COMPARISON TABLE
+        ================================= */
+
+        .progress-table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #edf0f5;
+            border-radius: 11px;
+        }
+
+        .progress-table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+            background: #ffffff;
+        }
+
+        .progress-table thead {
+            background: #f8fafc;
+        }
+
+        .progress-table th {
+            padding: 15px 17px;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 1px solid #e8edf5;
+        }
+
+        .progress-table td {
+            padding: 15px 17px;
+            color: #475569;
+            font-size: 13px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .progress-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .progress-table tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        /* =================================
+           ASSESSMENT HISTORY
+        ================================= */
+
+        .history-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* =================================
+           PROGRESS SUMMARY
+        ================================= */
+
+        .progress-summary {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            color: #526071;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* =================================
+           EMPTY AND HIDDEN STATES
+        ================================= */
+
+        .progress-page .hidden {
+            display: none !important;
+        }
+
+        /* =================================
+           RESPONSIVE DESIGN
+        ================================= */
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .student-info-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .stats-grid,
+            .student-info-grid {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .progress-panel,
+            .progress-selection {
+                padding: 18px;
+            }
+
+            .progress-select {
+                max-width: 100%;
+            }
+
+            .progress-chart-container {
+                height: 280px;
+                min-height: 250px;
+            }
+
+            .progress-page .stat-card {
+                padding: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <img
+                src="/images/learnmap-logo.png"
+                alt="LearnMap Logo"
+                class="sidebar-logo"
+            >
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+
+            <a href="../index.html" class="nav-item">
+                <span>◫</span> Dashboard
+            </a>
+
+            <a href="students.html" class="nav-item">
+                <span>♙</span> Students
+            </a>
+
+            <a href="assessments.html" class="nav-item">
+                <span>▤</span> Assessments
+            </a>
+
+            <a href="learning-gaps.html" class="nav-item">
+                <span>◎</span> Learning Gaps
+            </a>
+
+            <a href="interventions.html" class="nav-item">
+                <span>✦</span> Interventions
+            </a>
+
+            <a href="worksheets.html" class="nav-item">
+                <span>▧</span> Worksheets
+            </a>
+
+            <a href="progress.html" class="nav-item active">
+                <span>◷</span> Progress Tracking
+            </a>
+
+            <a href="class-progress.html" class="nav-item">
+                <span>▥</span> Class Progress
+            </a>
+
+        </nav>
+
+        <!-- TEACHER PROFILE -->
+        <div class="sidebar-bottom">
+
+            <div class="teacher-card">
+
+                <div class="avatar" id="staffAvatar">T</div>
+
+                <div>
+                    <h4 id="staffName">Teacher</h4>
+                    <p id="staffSchool">Learning Monitor</p>
+                </div>
+
+            </div>
+
+            <button class="logout-button" onclick="logout()">
+                Logout
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content progress-page">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <p class="breadcrumb">
+                    Workspace / Progress Tracking
+                </p>
+
+                <h1>Progress Tracking</h1>
+            </div>
+
+            <div class="topbar-right">
+                <span class="status-dot"></span>
+                System Active
+            </div>
+
+        </header>
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div>
+                <h2>Track Learning Growth</h2>
+
+                <p>
+                    Monitor student improvement across assessment periods.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- STUDENT SELECTION -->
+        <section class="panel progress-selection">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Select Student</h3>
+
+                    <p>
+                        Choose a student to analyse their learning progress.
+                    </p>
+                </div>
+
+            </div>
+
+            <select id="studentSelect" class="progress-select">
+                <option value="">Loading students...</option>
+            </select>
+
+        </section>
+
+        <!-- STUDENT DETAILS -->
+        <section id="studentDetails" class="panel progress-panel hidden">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Student Overview</h3>
+                    <p>Student information</p>
+                </div>
+
+            </div>
+
+            <div id="studentInfo" class="student-info-grid"></div>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-header">
+                    <span>Overall Score</span>
+                    <div class="stat-icon blue">%</div>
+                </div>
+
+                <h2 id="overallScore">--</h2>
+
+                <p class="stat-description">
+                    Latest assessment average
+                </p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-header">
+                    <span>Literacy</span>
+                    <div class="stat-icon purple">L</div>
+                </div>
+
+                <h2 id="literacyScore">--</h2>
+
+                <p class="stat-description">
+                    Literacy metrics average
+                </p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-header">
+                    <span>Numeracy</span>
+                    <div class="stat-icon orange">N</div>
+                </div>
+
+                <h2 id="numeracyScore">--</h2>
+
+                <p class="stat-description">
+                    Numeracy metrics average
+                </p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-header">
+                    <span>Assessments</span>
+                    <div class="stat-icon green">A</div>
+                </div>
+
+                <h2 id="assessmentCount">--</h2>
+
+                <p class="stat-description">
+                    Assessment records
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- PERFORMANCE CHART -->
+        <section class="panel progress-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Metric-wise Performance</h3>
+
+                    <p>
+                        Comparison of previous and latest assessment.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="progress-chart-container">
+                <canvas id="progressChart"></canvas>
+            </div>
+
+            <div id="chartMessage"></div>
+
+        </section>
+
+        <!-- COMPARISON TABLE -->
+        <section class="panel progress-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Metric Improvement</h3>
+
+                    <p>
+                        Track changes in individual learning skills.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="progress-table-container">
+
+                <table class="progress-table">
+
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Previous</th>
+                            <th>Latest</th>
+                            <th>Change</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="comparisonTable">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- ASSESSMENT HISTORY -->
+        <section class="panel progress-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Assessment History</h3>
+
+                    <p>
+                        Previous assessments recorded for the student.
+                    </p>
+                </div>
+
+            </div>
+
+            <div
+                id="assessmentHistory"
+                class="history-container"
+            ></div>
+
+        </section>
+
+        <!-- PROGRESS SUMMARY -->
+        <section class="panel progress-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Progress Summary</h3>
+
+                    <p>Learning progress overview.</p>
+                </div>
+
+            </div>
+
+            <div
+                id="progressSummary"
+                class="progress-summary"
+            ></div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+
+            <p>LearnMap · Invisible Learning Gap Mapper</p>
+
+            <p>
+                Measure · Understand · Intervene · Reassess · Adapt
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- AUTHENTICATION AND STAFF INFORMATION -->
+<script src="../js/auth.js"></script>
+
+<script>
+
+    checkLogin();
+
+    const staff = JSON.parse(
+        localStorage.getItem('learnmapStaff') || '{}'
+    );
+
+    document.getElementById('staffName').textContent =
+        staff.staffName || 'Teacher';
+
+    document.getElementById('staffSchool').textContent =
+        staff.schoolName || 'Learning Monitor';
+
+    document.getElementById('staffAvatar').textContent =
+        (staff.staffName || 'T').charAt(0).toUpperCase();
+
+</script>
+
+<!-- EXISTING PROGRESS TRACKING FUNCTIONALITY -->
+<script src="../js/progress.js"></script>
+
+</body>
+</html>

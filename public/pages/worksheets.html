@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Worksheets | LearnMap</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="../js/auth.js"></script>
+
+    <script>
+        checkLogin();
+    </script>
+
+    <style>
+        .worksheet-page {
+            max-width: 1400px;
+            width: 100%;
+            margin: auto;
+        }
+
+        .worksheet-panel,
+        .info-card,
+        .worksheet-placeholder {
+            background: #ffffff;
+            border: 1px solid #e8edf5;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+        }
+
+        .worksheet-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .info-card {
+            padding: 23px;
+            transition: 0.2s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .info-card h3 {
+            color: #172554;
+            font-size: 16px;
+            margin-bottom: 11px;
+        }
+
+        .info-card p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .worksheet-panel {
+            padding: 27px;
+            margin-bottom: 25px;
+        }
+
+        .worksheet-panel h2 {
+            color: #172554;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .worksheet-description {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 8px;
+        }
+
+        .worksheet-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group label {
+            font-weight: 650;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .form-group select {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 14px;
+            border: 1px solid #dfe5ee;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .adaptive-box {
+            margin-top: 22px;
+            padding: 19px 21px;
+            background: #f5f8ff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            color: #1e40af;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .generate-btn {
+            grid-column: 1 / -1;
+            min-height: 48px;
+            padding: 14px 20px;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .generate-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .worksheet-placeholder {
+            text-align: center;
+            padding: 60px 25px;
+            color: #718096;
+            border-style: dashed;
+            border-color: #cbd5e1;
+            box-shadow: none;
+        }
+
+        .worksheet-placeholder h3 {
+            color: #334155;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .worksheet-placeholder p {
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .worksheet-icon {
+            font-size: 42px;
+            margin-bottom: 17px;
+        }
+
+        @media (max-width: 1000px) {
+            .worksheet-info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .worksheet-info-grid,
+            .worksheet-form {
+                grid-template-columns: 1fr;
+            }
+
+            .worksheet-panel {
+                padding: 19px;
+            }
+
+            .info-card {
+                padding: 19px;
+            }
+
+            .worksheet-placeholder {
+                padding: 45px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <img
+                src="/images/learnmap-logo.png"
+                alt="LearnMap Logo"
+                class="sidebar-logo"
+            >
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+
+            <a href="../index.html" class="nav-item">
+                <span>◫</span> Dashboard
+            </a>
+
+            <a href="students.html" class="nav-item">
+                <span>♙</span> Students
+            </a>
+
+            <a href="assessments.html" class="nav-item">
+                <span>▤</span> Assessments
+            </a>
+
+            <a href="learning-gaps.html" class="nav-item">
+                <span>◎</span> Learning Gaps
+            </a>
+
+            <a href="interventions.html" class="nav-item">
+                <span>✦</span> Interventions
+            </a>
+
+            <a href="worksheets.html" class="nav-item active">
+                <span>▧</span> Worksheets
+            </a>
+
+            <a href="progress.html" class="nav-item">
+                <span>◷</span> Progress Tracking
+            </a>
+
+            <a href="class-progress.html" class="nav-item">
+                <span>▥</span> Class Progress
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="teacher-card">
+
+                <div class="avatar" id="staffAvatar">T</div>
+
+                <div>
+                    <h4 id="staffName">Teacher</h4>
+                    <p id="staffSchool">Classroom workspace</p>
+                </div>
+
+            </div>
+
+            <button class="logout-button" onclick="logout()">
+                Logout
+            </button>
+
+        </div>
+
+    </aside>
+
+    <main class="main-content worksheet-page">
+
+        <header class="topbar">
+
+            <div>
+                <p class="breadcrumb">Workspace / Worksheets</p>
+                <h1>Adaptive Worksheet Generator</h1>
+            </div>
+
+        </header>
+
+        <section class="welcome-section">
+
+            <div>
+                <h2>Personalised learning practice</h2>
+
+                <p>
+                    Help students in Grades 1–5 improve their
+                    foundational literacy and numeracy skills
+                    through personalised practice worksheets.
+                </p>
+            </div>
+
+        </section>
+
+        <section class="worksheet-info-grid">
+
+            <div class="info-card">
+                <h3>📚 Foundational Skills</h3>
+                <p>
+                    Identify individual learning gaps in
+                    literacy and numeracy through assessments.
+                </p>
+            </div>
+
+            <div class="info-card">
+                <h3>🧠 Adaptive Learning</h3>
+                <p>
+                    Automatically select questions and difficulty
+                    according to each student's learning needs.
+                </p>
+            </div>
+
+            <div class="info-card">
+                <h3>🖨️ Printable Worksheets</h3>
+                <p>
+                    Generate bilingual practice worksheets
+                    suitable for classroom and offline learning.
+                </p>
+            </div>
+
+        </section>
+
+        <section class="worksheet-panel">
+
+            <h2>Generate Personalised Worksheet</h2>
+
+            <p class="worksheet-description">
+                Select a student. LearnMap analyses the latest
+                assessment results and automatically generates
+                practice questions for skills that need improvement.
+            </p>
+
+            <div class="worksheet-form">
+
+                <div class="form-group">
+
+                    <label for="studentSelect">
+                        Select Student
+                    </label>
+
+                    <select id="studentSelect" required>
+                        <option value="">Select student</option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="languageSelect">
+                        Worksheet Language
+                    </label>
+
+                    <select id="languageSelect">
+                        <option value="both">
+                            English + Tamil
+                        </option>
+                        <option value="English">
+                            English
+                        </option>
+                        <option value="Tamil">
+                            Tamil
+                        </option>
+                    </select>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="generate-btn"
+                    id="generateAdaptiveWorksheet"
+                >
+                    Generate Adaptive Worksheet
+                </button>
+
+            </div>
+
+            <div id="adaptiveStatus" class="adaptive-box">
+                Select a student to analyse their learning progress.
+            </div>
+
+        </section>
+
+        <section
+            id="worksheetOutput"
+            class="worksheet-placeholder"
+        >
+
+            <div class="worksheet-icon">📄</div>
+
+            <h3>Your personalised worksheet will appear here</h3>
+
+            <p>
+                The worksheet will be generated using the student's
+                individual foundational skill assessment results.
+            </p>
+
+        </section>
+
+        <footer>
+
+            <p>LearnMap · Invisible Learning Gap Mapper</p>
+
+            <p>
+                Measure · Understand · Intervene · Reassess · Adapt
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+
+    const loggedInStaff = JSON.parse(
+        localStorage.getItem('learnmapStaff') || '{}'
+    );
+
+    if (loggedInStaff.staffName) {
+
+        document.getElementById('staffName').textContent =
+            loggedInStaff.staffName;
+
+        document.getElementById('staffAvatar').textContent =
+            loggedInStaff.staffName.charAt(0).toUpperCase();
+
+    }
+
+    if (loggedInStaff.schoolName) {
+
+        document.getElementById('staffSchool').textContent =
+            loggedInStaff.schoolName;
+
+    }
+
+</script>
+
+<script src="../js/adaptive-worksheets.js"></script>
+
+</body>
+</html>
