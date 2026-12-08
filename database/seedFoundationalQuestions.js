@@ -335,5 +335,4 @@ async function seedFoundationalQuestions() {
         process.exitCode = 1;
     }
 }
-
-seedFoundationalQuestions();
+module.exports = seedFoundationalQuestions;

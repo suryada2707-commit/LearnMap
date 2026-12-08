@@ -24,7 +24,7 @@ const initialMetrics = [
     ['NUM_SUBTRACTION', 'Numeracy', 'Subtraction', 'Solving subtraction problems']
 ];
 
-// Initialize all Turso database tables
+// Initialize all database tables
 async function initDatabase() {
     try {
         console.log('Connecting to Turso database...');
@@ -86,7 +86,7 @@ async function initDatabase() {
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
             );
 
-            -- Grades 6-10 existing question bank
+            -- Grades 6-10 question bank
 
             CREATE TABLE IF NOT EXISTS subjects (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -194,7 +194,7 @@ async function initDatabase() {
                 ON foundational_question_usage(student_id, question_id);
         `);
 
-        // Insert the eight foundational metrics without duplicates
+        // Insert foundational metrics without duplicates
         for (const metric of initialMetrics) {
             await db.execute({
                 sql: `
@@ -206,10 +206,21 @@ async function initDatabase() {
             });
         }
 
-        console.log('Turso database connected successfully!');
-        console.log('Core tables initialized.');
-        console.log('Grades 6-10 question bank tables initialized.');
-        console.log('Grades 1-5 foundational tables initialized.');
+        console.log('All database tables initialized.');
+
+        // Seed the 120 bilingual foundational questions
+        const seedFoundationalQuestions =
+            require('./seedFoundationalQuestions');
+
+        if (typeof seedFoundationalQuestions !== 'function') {
+            throw new Error(
+                'Seed file must export the seedFoundationalQuestions function.'
+            );
+        }
+
+        await seedFoundationalQuestions();
+
+        console.log('LearnMap database initialization completed.');
 
     } catch (error) {
         console.error('Database initialization failed:', error);
