@@ -1,16 +1,15 @@
 
 const express = require('express');
 const router = express.Router();
-
 const db = require('../database/db');
 
 // ============================================
 // GET ALL FOUNDATIONAL LEARNING METRICS
 // ============================================
 
-router.get('/metrics', (req, res) => {
+router.get('/metrics', async (req, res) => {
     try {
-        const metrics = db.prepare(`
+        const result = await db.execute(`
             SELECT
                 id,
                 code,
@@ -19,9 +18,9 @@ router.get('/metrics', (req, res) => {
                 description
             FROM metrics
             ORDER BY domain, id
-        `).all();
+        `);
 
-        res.json(metrics);
+        res.json(result.rows);
 
     } catch (error) {
         console.error('Error loading metrics:', error);
@@ -36,7 +35,9 @@ router.get('/metrics', (req, res) => {
 // SAVE STUDENT ASSESSMENT
 // ============================================
 
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
+    let transaction;
+
     try {
         const {
             student_id,
@@ -66,13 +67,12 @@ router.post('/', (req, res) => {
         }
 
         // Check whether student exists
-        const student = db.prepare(`
-            SELECT id
-            FROM students
-            WHERE id = ?
-        `).get(Number(student_id));
+        const studentCheck = await db.execute({
+            sql: 'SELECT id FROM students WHERE id = ?',
+            args: [Number(student_id)]
+        });
 
-        if (!student) {
+        if (studentCheck.rows.length === 0) {
             return res.status(404).json({
                 message: 'Student not found.'
             });
@@ -109,28 +109,33 @@ router.post('/', (req, res) => {
         }
 
         // Verify that all submitted metrics exist
-        const metricCheck = db.prepare(`
-            SELECT id
-            FROM metrics
-            WHERE id = ?
-        `);
+        const metricCheck = await db.execute({
+            sql: `
+                SELECT id
+                FROM metrics
+                WHERE id IN (${results.map(() => '?').join(', ')})
+            `,
+            args: [...metricIds]
+        });
 
-        for (const result of results) {
-            const metric = metricCheck.get(
-                Number(result.metric_id)
-            );
+        const existingMetricIds = new Set(
+            metricCheck.rows.map(row => Number(row.id))
+        );
 
-            if (!metric) {
+        for (const metricId of metricIds) {
+            if (!existingMetricIds.has(metricId)) {
                 return res.status(400).json({
-                    message: `Invalid metric ID: ${result.metric_id}`
+                    message: `Invalid metric ID: ${metricId}`
                 });
             }
         }
 
-        // Insert assessment and its results together
-        const saveAssessment = db.transaction(() => {
+        // Start Turso transaction
+        transaction = await db.transaction('write');
 
-            const assessmentResult = db.prepare(`
+        // Insert assessment
+        const assessmentResult = await transaction.execute({
+            sql: `
                 INSERT INTO assessments (
                     student_id,
                     assessment_date,
@@ -138,45 +143,57 @@ router.post('/', (req, res) => {
                     notes
                 )
                 VALUES (?, ?, ?, ?)
-            `).run(
+            `,
+            args: [
                 Number(student_id),
                 assessment_date,
                 assessment_type,
                 notes || ''
-            );
+            ]
+        });
 
-            const assessmentId = assessmentResult.lastInsertRowid;
+        const assessmentId = assessmentResult.lastInsertRowid;
 
-            const insertResult = db.prepare(`
-                INSERT INTO assessment_results (
-                    assessment_id,
-                    metric_id,
-                    correct_items,
-                    total_items
-                )
-                VALUES (?, ?, ?, ?)
-            `);
-
-            for (const result of results) {
-                insertResult.run(
+        // Insert individual skill results
+        for (const result of results) {
+            await transaction.execute({
+                sql: `
+                    INSERT INTO assessment_results (
+                        assessment_id,
+                        metric_id,
+                        correct_items,
+                        total_items
+                    )
+                    VALUES (?, ?, ?, ?)
+                `,
+                args: [
                     assessmentId,
                     Number(result.metric_id),
                     Number(result.correct_items),
                     Number(result.total_items)
-                );
-            }
+                ]
+            });
+        }
 
-            return assessmentId;
-        });
-
-        const assessmentId = saveAssessment();
+        // Commit all changes together
+        await transaction.commit();
+        transaction = null;
 
         res.status(201).json({
             message: 'Assessment saved successfully.',
-            assessment_id: assessmentId
+            assessment_id: Number(assessmentId)
         });
 
     } catch (error) {
+        // Roll back if anything fails
+        if (transaction) {
+            try {
+                await transaction.rollback();
+            } catch (rollbackError) {
+                console.error('Transaction rollback error:', rollbackError);
+            }
+        }
+
         console.error('Error saving assessment:', error);
 
         res.status(500).json({

@@ -28,7 +28,9 @@ function parseOptions(value) {
     }
 }
 
-router.post('/generate', (req, res) => {
+router.post('/generate', async (req, res) => {
+    let transaction;
+
     try {
         const { studentId, language = 'both' } = req.body;
 
@@ -47,11 +49,16 @@ router.post('/generate', (req, res) => {
         }
 
         // 1. Find student.
-        const student = db.prepare(`
-            SELECT id, name, register_number, grade, section
-            FROM students
-            WHERE id = ?
-        `).get(studentId);
+        const studentResult = await db.execute({
+            sql: `
+                SELECT id, name, register_number, grade, section
+                FROM students
+                WHERE id = ?
+            `,
+            args: [studentId]
+        });
+
+        const student = studentResult.rows[0];
 
         if (!student) {
             return res.status(404).json({
@@ -61,13 +68,18 @@ router.post('/generate', (req, res) => {
         }
 
         // 2. Find latest assessment.
-        const assessment = db.prepare(`
-            SELECT id, assessment_date
-            FROM assessments
-            WHERE student_id = ?
-            ORDER BY assessment_date DESC, id DESC
-            LIMIT 1
-        `).get(studentId);
+        const assessmentResult = await db.execute({
+            sql: `
+                SELECT id, assessment_date
+                FROM assessments
+                WHERE student_id = ?
+                ORDER BY assessment_date DESC, id DESC
+                LIMIT 1
+            `,
+            args: [studentId]
+        });
+
+        const assessment = assessmentResult.rows[0];
 
         if (!assessment) {
             return res.json({
@@ -83,39 +95,36 @@ router.post('/generate', (req, res) => {
         }
 
         // 3. Retrieve all eight foundational skill results.
-        const results = db.prepare(`
-            SELECT
-                m.id AS metric_id,
-                m.code AS metric_code,
-                m.name AS metric_name,
-                m.domain,
-                ar.correct_items,
-                ar.total_items
-            FROM metrics m
-            LEFT JOIN assessment_results ar
-                ON ar.metric_id = m.id
-                AND ar.assessment_id = ?
-            WHERE m.code IN (
-                'LIT_LETTER',
-                'LIT_WORD',
-                'LIT_FLUENCY',
-                'LIT_COMPREHENSION',
-                'NUM_RECOGNITION',
-                'NUM_COMPARISON',
-                'NUM_ADDITION',
-                'NUM_SUBTRACTION'
-            )
-            ORDER BY m.id
-        `).all(assessment.id);
+        const placeholders = foundationalMetrics.map(() => '?').join(',');
+
+        const resultsResult = await db.execute({
+            sql: `
+                SELECT
+                    m.id AS metric_id,
+                    m.code AS metric_code,
+                    m.name AS metric_name,
+                    m.domain,
+                    ar.correct_items,
+                    ar.total_items
+                FROM metrics m
+                LEFT JOIN assessment_results ar
+                    ON ar.metric_id = m.id
+                    AND ar.assessment_id = ?
+                WHERE m.code IN (${placeholders})
+                ORDER BY m.id
+            `,
+            args: [assessment.id, ...foundationalMetrics]
+        });
+
+        const results = resultsResult.rows;
 
         // 4. Identify assessed skills.
         const assessedSkills = results.filter(metric =>
             foundationalMetrics.includes(metric.metric_code) &&
             metric.total_items !== null &&
-            metric.total_items > 0
+            Number(metric.total_items) > 0
         );
 
-        // No foundational skills were assessed.
         if (assessedSkills.length === 0) {
             return res.json({
                 success: true,
@@ -134,7 +143,7 @@ router.post('/generate', (req, res) => {
 
         for (const metric of assessedSkills) {
             const score = Math.round(
-                (metric.correct_items / metric.total_items) * 100
+                (Number(metric.correct_items) / Number(metric.total_items)) * 100
             );
 
             if (score >= 80) continue;
@@ -174,18 +183,20 @@ router.post('/generate', (req, res) => {
         const sections = [];
         const usedQuestionIds = [];
 
-        // 7. Generate worksheet and record question usage.
-        const generateWorksheet = db.transaction(() => {
-            for (const skill of weakSkills) {
-                if (remainingQuestions <= 0) break;
+        // 7. Generate worksheet and record usage.
+        transaction = await db.transaction('write');
 
-                const questionLimit = Math.min(
-                    questionsPerSkill,
-                    remainingQuestions
-                );
+        for (const skill of weakSkills) {
+            if (remainingQuestions <= 0) break;
 
-                // Prefer questions not previously used.
-                let selectedQuestions = db.prepare(`
+            const questionLimit = Math.min(
+                questionsPerSkill,
+                remainingQuestions
+            );
+
+            // Prefer questions not previously used.
+            const unusedResult = await transaction.execute({
+                sql: `
                     SELECT *
                     FROM foundational_questions fq
                     WHERE fq.metric_id = ?
@@ -199,39 +210,47 @@ router.post('/generate', (req, res) => {
                     )
                     ORDER BY RANDOM()
                     LIMIT ?
-                `).all(
+                `,
+                args: [
                     skill.metricId,
                     skill.difficulty,
                     studentId,
                     questionLimit
-                );
+                ]
+            });
 
-                // Reuse older questions if the bank has too few new ones.
-                if (selectedQuestions.length < questionLimit) {
-                    const selectedIds = selectedQuestions.map(q => q.id);
+            let selectedQuestions = unusedResult.rows;
 
-                    let additionalQuestions;
+            // Reuse older questions if the bank has too few new ones.
+            if (selectedQuestions.length < questionLimit) {
+                const selectedIds = selectedQuestions.map(q => q.id);
 
-                    if (selectedIds.length > 0) {
-                        const placeholders = selectedIds.map(() => '?').join(',');
+                let additionalResult;
 
-                        additionalQuestions = db.prepare(`
+                if (selectedIds.length > 0) {
+                    const idPlaceholders = selectedIds.map(() => '?').join(',');
+
+                    additionalResult = await transaction.execute({
+                        sql: `
                             SELECT *
                             FROM foundational_questions
                             WHERE metric_id = ?
                             AND difficulty = ?
                             AND is_active = 1
-                            AND id NOT IN (${placeholders})
+                            AND id NOT IN (${idPlaceholders})
                             ORDER BY RANDOM()
                             LIMIT ?
-                        `).all(
+                        `,
+                        args: [
                             skill.metricId,
                             skill.difficulty,
                             ...selectedIds,
                             questionLimit - selectedQuestions.length
-                        );
-                    } else {
-                        additionalQuestions = db.prepare(`
+                        ]
+                    });
+                } else {
+                    additionalResult = await transaction.execute({
+                        sql: `
                             SELECT *
                             FROM foundational_questions
                             WHERE metric_id = ?
@@ -239,68 +258,71 @@ router.post('/generate', (req, res) => {
                             AND is_active = 1
                             ORDER BY RANDOM()
                             LIMIT ?
-                        `).all(
+                        `,
+                        args: [
                             skill.metricId,
                             skill.difficulty,
                             questionLimit
-                        );
-                    }
-
-                    selectedQuestions = [
-                        ...selectedQuestions,
-                        ...additionalQuestions
-                    ];
+                        ]
+                    });
                 }
 
-                if (selectedQuestions.length === 0) continue;
-
-                const formattedQuestions = selectedQuestions.map(question => {
-                    usedQuestionIds.push(question.id);
-
-                    return {
-                        id: question.id,
-                        question_type: question.question_type,
-                        question_en: question.question_en,
-                        question_ta: question.question_ta,
-                        instructions_en: question.instructions_en || '',
-                        instructions_ta: question.instructions_ta || '',
-                        options_en: parseOptions(question.options_en),
-                        options_ta: parseOptions(question.options_ta),
-                        correct_answer_en: question.correct_answer_en,
-                        correct_answer_ta: question.correct_answer_ta,
-                        explanation_en: question.explanation_en,
-                        explanation_ta: question.explanation_ta,
-                        marks: question.marks
-                    };
-                });
-
-                sections.push({
-                    metricCode: skill.metricCode,
-                    skillName: skill.skillName,
-                    domain: skill.domain,
-                    score: skill.score,
-                    difficulty: skill.difficulty,
-                    questions: formattedQuestions
-                });
-
-                remainingQuestions -= formattedQuestions.length;
+                selectedQuestions = [
+                    ...selectedQuestions,
+                    ...additionalResult.rows
+                ];
             }
 
-            // Record questions used by this student.
-            const recordUsage = db.prepare(`
-                INSERT INTO foundational_question_usage (
-                    student_id,
-                    question_id
-                )
-                VALUES (?, ?)
-            `);
+            if (selectedQuestions.length === 0) continue;
 
-            for (const questionId of usedQuestionIds) {
-                recordUsage.run(studentId, questionId);
-            }
-        });
+            const formattedQuestions = selectedQuestions.map(question => {
+                usedQuestionIds.push(question.id);
 
-        generateWorksheet();
+                return {
+                    id: question.id,
+                    question_type: question.question_type,
+                    question_en: question.question_en,
+                    question_ta: question.question_ta,
+                    instructions_en: question.instructions_en || '',
+                    instructions_ta: question.instructions_ta || '',
+                    options_en: parseOptions(question.options_en),
+                    options_ta: parseOptions(question.options_ta),
+                    correct_answer_en: question.correct_answer_en,
+                    correct_answer_ta: question.correct_answer_ta,
+                    explanation_en: question.explanation_en,
+                    explanation_ta: question.explanation_ta,
+                    marks: question.marks
+                };
+            });
+
+            sections.push({
+                metricCode: skill.metricCode,
+                skillName: skill.skillName,
+                domain: skill.domain,
+                score: skill.score,
+                difficulty: skill.difficulty,
+                questions: formattedQuestions
+            });
+
+            remainingQuestions -= formattedQuestions.length;
+        }
+
+        // Record questions used by this student.
+        for (const questionId of usedQuestionIds) {
+            await transaction.execute({
+                sql: `
+                    INSERT INTO foundational_question_usage (
+                        student_id,
+                        question_id
+                    )
+                    VALUES (?, ?)
+                `,
+                args: [studentId, questionId]
+            });
+        }
+
+        await transaction.commit();
+        transaction = null;
 
         // 8. Return the worksheet.
         let message;
@@ -324,6 +346,14 @@ router.post('/generate', (req, res) => {
         });
 
     } catch (error) {
+        if (transaction) {
+            try {
+                await transaction.rollback();
+            } catch (rollbackError) {
+                console.error('Transaction rollback error:', rollbackError);
+            }
+        }
+
         console.error('Adaptive worksheet generation error:', error);
 
         return res.status(500).json({

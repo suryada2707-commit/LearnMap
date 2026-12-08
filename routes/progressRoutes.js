@@ -3,27 +3,39 @@ const express = require('express');
 const router = express.Router();
 const db = require('../database/db');
 
+// ============================================
 // CLASS-WIDE PROGRESS
-router.get('/class', (req, res) => {
+// ============================================
+
+router.get('/class', async (req, res) => {
     try {
-        const students = db.prepare(`
+        const studentsResult = await db.execute(`
             SELECT id, name, register_number, grade, section
             FROM students
             ORDER BY grade, section, name
-        `).all();
+        `);
 
-        const classData = students.map(student => {
+        const students = studentsResult.rows;
+        const classData = [];
+
+        for (const student of students) {
+
             // Find latest assessment
-            const latestAssessment = db.prepare(`
-                SELECT id, assessment_date, assessment_type
-                FROM assessments
-                WHERE student_id = ?
-                ORDER BY assessment_date DESC, id DESC
-                LIMIT 1
-            `).get(student.id);
+            const assessmentResult = await db.execute({
+                sql: `
+                    SELECT id, assessment_date, assessment_type
+                    FROM assessments
+                    WHERE student_id = ?
+                    ORDER BY assessment_date DESC, id DESC
+                    LIMIT 1
+                `,
+                args: [student.id]
+            });
+
+            const latestAssessment = assessmentResult.rows[0];
 
             if (!latestAssessment) {
-                return {
+                classData.push({
                     ...student,
                     assessment_date: null,
                     overall_score: null,
@@ -31,24 +43,34 @@ router.get('/class', (req, res) => {
                     numeracy_score: null,
                     metrics_assessed: 0,
                     status: 'Not Assessed'
-                };
+                });
+
+                continue;
             }
 
             // Retrieve scores from latest assessment
-            const metrics = db.prepare(`
-                SELECT
-                    m.domain,
-                    m.name,
-                    ar.correct_items,
-                    ar.total_items,
-                    ROUND(
-                        ar.correct_items * 100.0 / ar.total_items,
-                        2
-                    ) AS percentage
-                FROM assessment_results ar
-                JOIN metrics m ON ar.metric_id = m.id
-                WHERE ar.assessment_id = ?
-            `).all(latestAssessment.id);
+            const metricsResult = await db.execute({
+                sql: `
+                    SELECT
+                        m.domain,
+                        m.name,
+                        ar.correct_items,
+                        ar.total_items,
+                        ROUND(
+                            ar.correct_items * 100.0 / ar.total_items,
+                            2
+                        ) AS percentage
+                    FROM assessment_results ar
+                    JOIN metrics m ON ar.metric_id = m.id
+                    WHERE ar.assessment_id = ?
+                `,
+                args: [latestAssessment.id]
+            });
+
+            const metrics = metricsResult.rows.map(metric => ({
+                ...metric,
+                percentage: Number(metric.percentage)
+            }));
 
             const literacyMetrics = metrics.filter(
                 metric => metric.domain === 'Literacy'
@@ -60,10 +82,12 @@ router.get('/class', (req, res) => {
 
             const average = list => list.length > 0
                 ? Number(
-                    (list.reduce(
-                        (sum, metric) => sum + metric.percentage,
-                        0
-                    ) / list.length).toFixed(2)
+                    (
+                        list.reduce(
+                            (sum, metric) => sum + metric.percentage,
+                            0
+                        ) / list.length
+                    ).toFixed(2)
                 )
                 : null;
 
@@ -71,7 +95,7 @@ router.get('/class', (req, res) => {
             const numeracyScore = average(numeracyMetrics);
             const overallScore = average(metrics);
 
-            return {
+            classData.push({
                 ...student,
                 assessment_date: latestAssessment.assessment_date,
                 assessment_type: latestAssessment.assessment_type,
@@ -84,8 +108,8 @@ router.get('/class', (req, res) => {
                     : overallScore < 80
                         ? 'Developing'
                         : 'Strong'
-            };
-        });
+            });
+        }
 
         const assessedStudents = classData.filter(
             student => student.overall_score !== null
@@ -93,10 +117,12 @@ router.get('/class', (req, res) => {
 
         const classAverage = assessedStudents.length > 0
             ? Number(
-                (assessedStudents.reduce(
-                    (sum, student) => sum + student.overall_score,
-                    0
-                ) / assessedStudents.length).toFixed(2)
+                (
+                    assessedStudents.reduce(
+                        (sum, student) => sum + student.overall_score,
+                        0
+                    ) / assessedStudents.length
+                ).toFixed(2)
             )
             : null;
 
@@ -136,8 +162,11 @@ router.get('/class', (req, res) => {
     }
 });
 
+// ============================================
 // INDIVIDUAL STUDENT PROGRESS
-router.get('/:studentId', (req, res) => {
+// ============================================
+
+router.get('/:studentId', async (req, res) => {
     const studentId = Number(req.params.studentId);
 
     if (!Number.isInteger(studentId) || studentId <= 0) {
@@ -147,11 +176,16 @@ router.get('/:studentId', (req, res) => {
     }
 
     try {
-        const student = db.prepare(`
-            SELECT id, name, register_number, grade, section
-            FROM students
-            WHERE id = ?
-        `).get(studentId);
+        const studentResult = await db.execute({
+            sql: `
+                SELECT id, name, register_number, grade, section
+                FROM students
+                WHERE id = ?
+            `,
+            args: [studentId]
+        });
+
+        const student = studentResult.rows[0];
 
         if (!student) {
             return res.status(404).json({
@@ -159,30 +193,40 @@ router.get('/:studentId', (req, res) => {
             });
         }
 
-        const assessmentData = db.prepare(`
-            SELECT
-                a.id AS assessment_id,
-                a.assessment_date,
-                a.assessment_type,
-                a.notes,
-                m.id AS metric_id,
-                m.code AS metric_code,
-                m.domain,
-                m.name AS metric_name,
-                ar.correct_items,
-                ar.total_items,
-                ROUND(
-                    (ar.correct_items * 100.0 / ar.total_items),
-                    2
-                ) AS percentage
-            FROM assessments a
-            JOIN assessment_results ar
-                ON a.id = ar.assessment_id
-            JOIN metrics m
-                ON ar.metric_id = m.id
-            WHERE a.student_id = ?
-            ORDER BY a.assessment_date ASC, a.id ASC, m.id ASC
-        `).all(studentId);
+        const assessmentResult = await db.execute({
+            sql: `
+                SELECT
+                    a.id AS assessment_id,
+                    a.assessment_date,
+                    a.assessment_type,
+                    a.notes,
+                    m.id AS metric_id,
+                    m.code AS metric_code,
+                    m.domain,
+                    m.name AS metric_name,
+                    ar.correct_items,
+                    ar.total_items,
+                    ROUND(
+                        (ar.correct_items * 100.0 / ar.total_items),
+                        2
+                    ) AS percentage
+                FROM assessments a
+                JOIN assessment_results ar
+                    ON a.id = ar.assessment_id
+                JOIN metrics m
+                    ON ar.metric_id = m.id
+                WHERE a.student_id = ?
+                ORDER BY a.assessment_date ASC, a.id ASC, m.id ASC
+            `,
+            args: [studentId]
+        });
+
+        const assessmentData = assessmentResult.rows.map(row => ({
+            ...row,
+            percentage: Number(row.percentage),
+            correct_items: Number(row.correct_items),
+            total_items: Number(row.total_items)
+        }));
 
         const assessmentsMap = new Map();
 
@@ -240,7 +284,9 @@ router.get('/:studentId', (req, res) => {
 
                 const improvement = previousScore !== null
                     ? Number(
-                        (latestMetric.percentage - previousScore).toFixed(2)
+                        (
+                            latestMetric.percentage - previousScore
+                        ).toFixed(2)
                     )
                     : null;
 

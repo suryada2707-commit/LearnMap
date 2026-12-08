@@ -1,28 +1,35 @@
+
 const express = require('express');
 const router = express.Router();
 const db = require('../database/db');
 
 // Get learning gap analysis for all students
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
     try {
-        const students = db.prepare(`
+        const studentsResult = await db.execute(`
             SELECT id, name, register_number, grade, section
             FROM students
             ORDER BY name
-        `).all();
+        `);
 
+        const students = studentsResult.rows;
         const analysis = [];
 
         for (const student of students) {
 
             // Find the latest assessment
-            const latestAssessment = db.prepare(`
-                SELECT id, assessment_date, assessment_type
-                FROM assessments
-                WHERE student_id = ?
-                ORDER BY assessment_date DESC, id DESC
-                LIMIT 1
-            `).get(student.id);
+            const assessmentResult = await db.execute({
+                sql: `
+                    SELECT id, assessment_date, assessment_type
+                    FROM assessments
+                    WHERE student_id = ?
+                    ORDER BY assessment_date DESC, id DESC
+                    LIMIT 1
+                `,
+                args: [student.id]
+            });
+
+            const latestAssessment = assessmentResult.rows[0];
 
             // Student has no assessment
             if (!latestAssessment) {
@@ -36,36 +43,39 @@ router.get('/', (req, res) => {
             }
 
             // Retrieve ALL foundational metrics.
-            // LEFT JOIN ensures unassessed skills are also included.
-            const results = db.prepare(`
-                SELECT
-                    m.id AS metric_id,
-                    m.code,
-                    m.domain,
-                    m.name AS metric_name,
-                    m.description,
-                    ar.correct_items,
-                    ar.total_items
-                FROM metrics m
-                LEFT JOIN assessment_results ar
-                    ON ar.metric_id = m.id
-                    AND ar.assessment_id = ?
-                ORDER BY
-                    CASE
-                        WHEN m.domain = 'Literacy' THEN 1
-                        WHEN m.domain = 'Numeracy' THEN 2
-                        ELSE 3
-                    END,
-                    m.id
-            `).all(latestAssessment.id);
+            // LEFT JOIN includes unassessed skills.
+            const resultsResult = await db.execute({
+                sql: `
+                    SELECT
+                        m.id AS metric_id,
+                        m.code,
+                        m.domain,
+                        m.name AS metric_name,
+                        m.description,
+                        ar.correct_items,
+                        ar.total_items
+                    FROM metrics m
+                    LEFT JOIN assessment_results ar
+                        ON ar.metric_id = m.id
+                        AND ar.assessment_id = ?
+                    ORDER BY
+                        CASE
+                            WHEN m.domain = 'Literacy' THEN 1
+                            WHEN m.domain = 'Numeracy' THEN 2
+                            ELSE 3
+                        END,
+                        m.id
+                `,
+                args: [latestAssessment.id]
+            });
 
-            const metrics = results.map(result => {
+            const metrics = resultsResult.rows.map(result => {
 
                 // Skill was not assessed
                 if (
                     result.correct_items === null ||
                     result.total_items === null ||
-                    result.total_items <= 0
+                    Number(result.total_items) <= 0
                 ) {
                     return {
                         ...result,
@@ -75,7 +85,8 @@ router.get('/', (req, res) => {
                 }
 
                 const percentage = Math.round(
-                    (result.correct_items / result.total_items) * 100
+                    (Number(result.correct_items) /
+                    Number(result.total_items)) * 100
                 );
 
                 let category;

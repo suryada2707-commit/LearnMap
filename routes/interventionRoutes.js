@@ -6,11 +6,11 @@ const db = require('../database/db');
 const { getIntervention } = require('../services/interventionService');
 
 // Retrieve interventions based on students' latest assessments
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
     try {
 
         // Get students who have assessments
-        const students = db.prepare(`
+        const studentsResult = await db.execute(`
             SELECT
                 s.id,
                 s.name,
@@ -24,47 +24,58 @@ router.get('/', (req, res) => {
                 WHERE a.student_id = s.id
             )
             ORDER BY s.name
-        `).all();
+        `);
 
+        const students = studentsResult.rows;
         const interventionResults = [];
 
         for (const student of students) {
 
             // Find the latest assessment for each student
-            const assessment = db.prepare(`
-                SELECT id, assessment_date, assessment_type
-                FROM assessments
-                WHERE student_id = ?
-                ORDER BY assessment_date DESC, id DESC
-                LIMIT 1
-            `).get(student.id);
+            const assessmentResult = await db.execute({
+                sql: `
+                    SELECT id, assessment_date, assessment_type
+                    FROM assessments
+                    WHERE student_id = ?
+                    ORDER BY assessment_date DESC, id DESC
+                    LIMIT 1
+                `,
+                args: [student.id]
+            });
+
+            const assessment = assessmentResult.rows[0];
 
             if (!assessment) {
                 continue;
             }
 
             // Get metric scores from the latest assessment
-            const metrics = db.prepare(`
-                SELECT
-                    m.id AS metric_id,
-                    m.code,
-                    m.domain,
-                    m.name AS metric_name,
-                    m.description,
-                    ar.correct_items,
-                    ar.total_items
-                FROM assessment_results ar
-                JOIN metrics m ON m.id = ar.metric_id
-                WHERE ar.assessment_id = ?
-                ORDER BY m.domain, m.id
-            `).all(assessment.id);
+            const metricsResult = await db.execute({
+                sql: `
+                    SELECT
+                        m.id AS metric_id,
+                        m.code,
+                        m.domain,
+                        m.name AS metric_name,
+                        m.description,
+                        ar.correct_items,
+                        ar.total_items
+                    FROM assessment_results ar
+                    JOIN metrics m ON m.id = ar.metric_id
+                    WHERE ar.assessment_id = ?
+                    ORDER BY m.domain, m.id
+                `,
+                args: [assessment.id]
+            });
 
+            const metrics = metricsResult.rows;
             const recommendations = [];
 
             for (const metric of metrics) {
 
                 const percentage = Math.round(
-                    (metric.correct_items / metric.total_items) * 100
+                    (Number(metric.correct_items) /
+                    Number(metric.total_items)) * 100
                 );
 
                 let category;
@@ -77,8 +88,7 @@ router.get('/', (req, res) => {
                     category = 'Needs Support';
                 }
 
-                // Only recommend focused practice for metrics
-                // classified as Developing or Needs Support
+                // Only recommend practice for skills below 80%
                 if (category === 'Strong') {
                     continue;
                 }
@@ -95,8 +105,8 @@ router.get('/', (req, res) => {
                     domain: metric.domain,
                     percentage,
                     category,
-                    correct_items: metric.correct_items,
-                    total_items: metric.total_items,
+                    correct_items: Number(metric.correct_items),
+                    total_items: Number(metric.total_items),
                     intervention
                 });
             }

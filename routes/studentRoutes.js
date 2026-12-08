@@ -1,15 +1,26 @@
+
 const express = require('express');
 const router = express.Router();
 const db = require('../database/db');
 
 // Get all students
-router.get('/', (req, res) => {
-    const students = db.prepare('SELECT * FROM students ORDER BY id DESC').all();
-    res.json(students);
+router.get('/', async (req, res) => {
+    try {
+        const result = await db.execute(
+            'SELECT * FROM students ORDER BY id DESC'
+        );
+
+        res.json(result.rows);
+    } catch (error) {
+        console.error('Error fetching students:', error);
+        res.status(500).json({
+            message: 'Error fetching students'
+        });
+    }
 });
 
 // Add a student
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
     const { name, register_number, grade, section } = req.body;
 
     if (!name || !register_number || !grade) {
@@ -19,36 +30,67 @@ router.post('/', (req, res) => {
     }
 
     try {
-        const result = db.prepare(`
-            INSERT INTO students (name, register_number, grade, section)
-            VALUES (?, ?, ?, ?)
-        `).run(name, register_number, grade, section || '');
+        const result = await db.execute({
+            sql: `
+                INSERT INTO students (name, register_number, grade, section)
+                VALUES (?, ?, ?, ?)
+            `,
+            args: [
+                name.trim(),
+                register_number.trim(),
+                Number(grade),
+                section || ''
+            ]
+        });
 
         res.status(201).json({
             message: 'Student added successfully',
-            id: result.lastInsertRowid
+            id: Number(result.lastInsertRowid)
         });
+
     } catch (error) {
-        if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+        console.error('Error adding student:', error);
+
+        if (
+            error.message?.toLowerCase().includes('unique') ||
+            error.code === 'SQLITE_CONSTRAINT_UNIQUE'
+        ) {
             return res.status(409).json({
                 message: 'Register number already exists'
             });
         }
 
-        res.status(500).json({ message: 'Error adding student' });
+        res.status(500).json({
+            message: 'Error adding student'
+        });
     }
 });
 
 // Delete a student
-router.delete('/:id', (req, res) => {
-    const result = db.prepare('DELETE FROM students WHERE id = ?')
-        .run(req.params.id);
+router.delete('/:id', async (req, res) => {
+    try {
+        const result = await db.execute({
+            sql: 'DELETE FROM students WHERE id = ?',
+            args: [Number(req.params.id)]
+        });
 
-    if (result.changes === 0) {
-        return res.status(404).json({ message: 'Student not found' });
+        if (result.rowsAffected === 0) {
+            return res.status(404).json({
+                message: 'Student not found'
+            });
+        }
+
+        res.json({
+            message: 'Student deleted successfully'
+        });
+
+    } catch (error) {
+        console.error('Error deleting student:', error);
+
+        res.status(500).json({
+            message: 'Error deleting student'
+        });
     }
-
-    res.json({ message: 'Student deleted successfully' });
 });
 
 module.exports = router;

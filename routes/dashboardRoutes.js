@@ -4,20 +4,24 @@ const router = express.Router();
 const db = require('../database/db');
 
 // Dashboard summary API
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
     try {
         // Total students
-        const totalStudents = db.prepare(`
+        const studentsResult = await db.execute(`
             SELECT COUNT(*) AS count FROM students
-        `).get().count;
+        `);
+
+        const totalStudents = Number(studentsResult.rows[0].count);
 
         // Total assessment records
-        const totalAssessments = db.prepare(`
+        const assessmentsResult = await db.execute(`
             SELECT COUNT(*) AS count FROM assessments
-        `).get().count;
+        `);
+
+        const totalAssessments = Number(assessmentsResult.rows[0].count);
 
         // Latest assessment for each student
-        const latestAssessments = db.prepare(`
+        const latestAssessmentsResult = await db.execute(`
             SELECT a.id, a.student_id
             FROM assessments a
             WHERE a.id = (
@@ -27,7 +31,9 @@ router.get('/', (req, res) => {
                 ORDER BY a2.assessment_date DESC, a2.id DESC
                 LIMIT 1
             )
-        `).all();
+        `);
+
+        const latestAssessments = latestAssessmentsResult.rows;
 
         let prioritySupport = 0;
         let developing = 0;
@@ -37,19 +43,27 @@ router.get('/', (req, res) => {
         const metricTotals = {};
 
         for (const assessment of latestAssessments) {
-            const results = db.prepare(`
-                SELECT
-                    m.id AS metric_id,
-                    m.name AS metric_name,
-                    m.domain,
-                    ar.correct_items,
-                    ar.total_items,
-                    (ar.correct_items * 100.0 / ar.total_items)
-                        AS percentage
-                FROM assessment_results ar
-                JOIN metrics m ON m.id = ar.metric_id
-                WHERE ar.assessment_id = ?
-            `).all(assessment.id);
+            const resultsResult = await db.execute({
+                sql: `
+                    SELECT
+                        m.id AS metric_id,
+                        m.name AS metric_name,
+                        m.domain,
+                        ar.correct_items,
+                        ar.total_items,
+                        (ar.correct_items * 100.0 / ar.total_items)
+                            AS percentage
+                    FROM assessment_results ar
+                    JOIN metrics m ON m.id = ar.metric_id
+                    WHERE ar.assessment_id = ?
+                `,
+                args: [assessment.id]
+            });
+
+            const results = resultsResult.rows.map(result => ({
+                ...result,
+                percentage: Number(result.percentage)
+            }));
 
             if (results.length === 0) continue;
 
@@ -69,8 +83,10 @@ router.get('/', (req, res) => {
             }
 
             for (const result of results) {
-                if (!metricTotals[result.metric_id]) {
-                    metricTotals[result.metric_id] = {
+                const metricId = result.metric_id;
+
+                if (!metricTotals[metricId]) {
+                    metricTotals[metricId] = {
                         metric_name: result.metric_name,
                         domain: result.domain,
                         total: 0,
@@ -78,10 +94,8 @@ router.get('/', (req, res) => {
                     };
                 }
 
-                metricTotals[result.metric_id].total +=
-                    result.percentage;
-
-                metricTotals[result.metric_id].count++;
+                metricTotals[metricId].total += result.percentage;
+                metricTotals[metricId].count++;
             }
         }
 

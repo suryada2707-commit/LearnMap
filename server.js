@@ -1,7 +1,15 @@
 
 const express = require('express');
+const path = require('path');
 const db = require('./database/db');
 
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Import routes
 const studentRoutes = require('./routes/studentRoutes');
 const assessmentRoutes = require('./routes/assessmentRoutes');
 const interventionRoutes = require('./routes/interventionRoutes');
@@ -9,47 +17,67 @@ const progressRoutes = require('./routes/progressRoutes');
 const authRoutes = require('./routes/authRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const foundationalWorksheetRoutes = require('./routes/foundationalWorksheetRoutes');
+const questionBankRoutes = require('./routes/questionBankRoutes');
+const learningGapRoutes = require('./routes/learningGapRoutes');
 
-const app = express();
-const PORT = 5000;
-
-app.use(express.json());
-app.use(express.static('public'));
-
-// Existing Grade 6-10 question bank
-app.use('/api/question-bank', require('./routes/questionBankRoutes'));
+// API routes
+app.use('/api/auth', authRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/students', studentRoutes);
+app.use('/api/assessments', assessmentRoutes);
+app.use('/api/learning-gaps', learningGapRoutes);
+app.use('/api/interventions', interventionRoutes);
+app.use('/api/progress', progressRoutes);
+app.use('/api/question-bank', questionBankRoutes);
+app.use('/api/foundational-worksheets', foundationalWorksheetRoutes);
 
 // Server status
 app.get('/api/status', (req, res) => {
     res.json({
-        message: 'Invisible Learning Gap Mapper is running!'
+        message: 'LearnMap is running!',
+        database: 'Turso'
     });
 });
 
-// Authentication APIs
-app.use('/api/auth', authRoutes);
+// Initialize database once per server instance
+let databaseReady;
 
-// Dashboard APIs
-app.use('/api/dashboard', dashboardRoutes);
+function ensureDatabase() {
+    if (!databaseReady) {
+        databaseReady = db.initDatabase().catch(error => {
+            databaseReady = null;
+            throw error;
+        });
+    }
 
-// Student APIs
-app.use('/api/students', studentRoutes);
+    return databaseReady;
+}
 
-// Assessment APIs
-app.use('/api/assessments', assessmentRoutes);
-
-// Learning Gap APIs
-app.use('/api/learning-gaps', require('./routes/learningGapRoutes'));
-
-// Intervention APIs
-app.use('/api/interventions', interventionRoutes);
-
-// Progress Tracking APIs
-app.use('/api/progress', progressRoutes);
-
-// Foundational Adaptive Worksheet APIs (Grades 1-5)
-app.use('/api/foundational-worksheets', foundationalWorksheetRoutes);
-
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+// Ensure database is initialized before API requests
+app.use(async (req, res, next) => {
+    try {
+        await ensureDatabase();
+        next();
+    } catch (error) {
+        console.error('Database initialization failed:', error);
+        res.status(500).json({
+            message: 'Database initialization failed'
+        });
+    }
 });
+
+// Local development
+if (require.main === module) {
+    ensureDatabase()
+        .then(() => {
+            app.listen(PORT, () => {
+                console.log(`LearnMap running at http://localhost:${PORT}`);
+            });
+        })
+        .catch(error => {
+            console.error('Server startup failed:', error);
+            process.exit(1);
+        });
+}
+
+module.exports = app;

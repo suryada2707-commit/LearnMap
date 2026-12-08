@@ -67,7 +67,7 @@ const questionBank = {
         Intermediate: [
             q('multiple_choice', 'Choose the correctly spelled word.', 'சரியாக எழுதப்பட்ட சொல்லைத் தேர்ந்தெடுக்கவும்.', 'School', 'School', 'School is the correct spelling.', 'School சரியான எழுத்துக்கூட்டல்.', ['Skool','School','Scool','Shcool'], ['Skool','School','Scool','Shcool']),
             q('short_answer', 'Write the plural of book.', 'Book என்ற சொல்லின் பன்மையை எழுதுக.', 'Books', 'Books', 'Add s to make the plural.', 'பன்மை வடிவத்திற்கு s சேர்க்க வேண்டும்.'),
-            q('multiple_choice', 'Which word is a naming word?', 'பெயர்ச்சொல் எது?', 'Teacher', 'ஆசிரியர்', 'Teacher names a person.', 'Teacher ஒரு நபரைக் குறிக்கிறது.', ['Run','Teacher','Quickly','Blue'], ['ஓடு','ஆசிரியர்','விரைவாக','நீலம்']),
+            q('multiple_choice', 'Which word is a naming word?', 'பெயர்ச்சொல் எது?', 'Teacher', 'ஆசிரியர்', 'Teacher names a person.', 'Teacher ஒரு நபரைக் குறிக்கிறது.', ['Run','Teacher','Quickly','Blue'], ['ஓடு','Teacher','விரைவாக','நீலம்']),
             q('short_answer', 'Complete the sentence: The sun is _____.', 'வாக்கியத்தை நிறைவு செய்க: சூரியன் _____.', 'Hot', 'சூடானது', 'The sun is hot.', 'சூரியன் சூடாக இருக்கும்.'),
             q('multiple_choice', 'Choose the opposite of happy.', 'மகிழ்ச்சி என்பதன் எதிர்ச்சொல்லைத் தேர்ந்தெடுக்கவும்.', 'Sad', 'சோகம்', 'Sad is the opposite of happy.', 'சோகம் என்பது மகிழ்ச்சியின் எதிர்ச்சொல்.', ['Glad','Sad','Smile','Kind'], ['மகிழ்ச்சி','சோகம்','புன்னகை','அன்பு'])
         ],
@@ -80,7 +80,7 @@ const questionBank = {
         ]
     },
 
-    // 3. READING FLUENCY
+        // 3. READING FLUENCY
     LIT_FLUENCY: {
         Beginner: [
             q('short_answer', 'Read aloud: I am a boy.', 'சத்தமாகப் படிக்கவும்: I am a boy.', 'I am a boy.', 'I am a boy.', 'Read each word clearly.', 'ஒவ்வொரு சொல்லையும் தெளிவாகப் படிக்கவும்.'),
@@ -132,54 +132,53 @@ const questionBank = {
         // 5. NUMBER RECOGNITION
     NUM_RECOGNITION: {
         Beginner: [
-            q('multiple_choice', 'Which number is five?', 'ஐந்து என்ற எண்ணைத் தேர்ந்தெடுக்கவும்.', '5', '5', '5 represents five.', '5 என்பது ஐந்தைக் குறிக்கிறது.', ['3','5','7','9'], ['3','5','7','9']),
-            q('short_answer', 'Write the number name of 2.', '2 என்ற எண்ணின் பெயரை எழுதுக.', 'Two', 'இரண்டு', '2 is called two.', '2 என்பது இரண்டு.'),
-            q('multiple_choice', 'Which number comes after 6?', '6 க்குப் பிறகு வரும் எண் எது?', '7', '7', '7 comes after 6.', '6 க்குப் பிறகு 7 வருகிறது.', ['5','6','7','8'], ['5','6','7','8']),
-            q('short_answer', 'Count and write: 1, 2, 3, __.', 'எண்ணி எழுதுக: 1, 2, 3, __.', '4', '4', 'The next number is 4.', 'அடுத்த எண் 4.'),
-            q('multiple_choice', 'Which is the smallest number?', 'மிகச் சிறிய எண் எது?', '2', '2', '2 is the smallest.', '2 மிகச் சிறிய எண்.', ['2','5','8','9'], ['2','5','8','9'])
+            q('multiple_choice', 'Which number is five?', 'ஐந்து என்ற எண்ணைக் குறிக்கும் எண் எது?', '5', '5', '5 represents five.', '5 என்பது ஐந்தைக் குறிக்கிறது.', ['2','5','7','9'], ['2','5','7','9']),
+            q('multiple_choice', 'What number comes after 3?', '3 க்குப் பிறகு வரும் எண் எது?', '4', '4', '4 comes after 3.', '3 க்குப் பிறகு 4 வருகிறது.', ['2','4','5','6'], ['2','4','5','6']),
+            q('short_answer', 'Write the number name of 2.', '2 என்ற எண்ணின் பெயரை எழுதுக.', 'Two', 'இரண்டு', 'The number name is Two.', 'எண்ணின் பெயர் இரண்டு.'),
+            q('multiple_choice', 'Which number is the smallest?', 'மிகச் சிறிய எண் எது?', '1', '1', '1 is the smallest.', '1 மிகச் சிறிய எண்.', ['1','3','5','8'], ['1','3','5','8']),
+            q('short_answer', 'Count and write: 🍎 🍎 🍎', 'எண்ணிக்கையை எழுதுக: 🍎 🍎 🍎', '3', '3', 'There are three apples.', 'மூன்று ஆப்பிள்கள் உள்ளன.')
         ],
         Intermediate: [
-            q('short_answer', 'Write the number name of 15.', '15 என்ற எண்ணின் பெயரை எழுதுக.', 'Fifteen', 'பதினைந்து', '15 is fifteen.', '15 என்பது பதினைந்து.'),
-            q('multiple_choice', 'What is the place value of 4 in  forty-two (42)?', 'நாற்பத்திரண்டு (42) என்ற எண்ணில் 4 இன் இடமதிப்பு என்ன?', '40', '40', '4 is in the tens place.', '4 பத்துகள் இடத்தில் உள்ளது.', ['4','2','40','400'], ['4','2','40','400']),
-            q('short_answer', 'Write the number that comes between 28 and 30.', '28 மற்றும் 30 இடையில் வரும் எண்ணை எழுதுக.', '29', '29', '29 comes between 28 and 30.', '28 மற்றும் 30 இடையில் 29 வருகிறது.'),
-            q('multiple_choice', 'How many tens are there in 70?', '70 இல் எத்தனை பத்துகள் உள்ளன?', '7', '7', '70 contains seven tens.', '70 இல் ஏழு பத்துகள் உள்ளன.', ['5','6','7','8'], ['5','6','7','8']),
-            q('short_answer', 'Write 56 in words.', '56 என்ற எண்ணை எழுத்துகளில் எழுதுக.', 'Fifty-six', 'ஐம்பத்தாறு', '56 is fifty-six.', '56 என்பது ஐம்பத்தாறு.')
+            q('multiple_choice', 'What number comes before 20?', '20 க்கு முன் வரும் எண் எது?', '19', '19', '19 comes before 20.', '20 க்கு முன் 19 வருகிறது.', ['18','19','21','22'], ['18','19','21','22']),
+            q('short_answer', 'Write the number name of 15.', '15 என்ற எண்ணின் பெயரை எழுதுக.', 'Fifteen', 'பதினைந்து', 'The number name is Fifteen.', 'எண்ணின் பெயர் பதினைந்து.'),
+            q('multiple_choice', 'Which number has 4 tens and 2 ones?', '4 பத்துகளும் 2 ஒன்றுகளும் கொண்ட எண் எது?', '42', '42', '4 tens and 2 ones make 42.', '4 பத்துகளும் 2 ஒன்றுகளும் சேர்ந்து 42 ஆகும்.', ['24','42','40','22'], ['24','42','40','22']),
+            q('short_answer', 'Write the number that comes after 99.', '99 க்குப் பிறகு வரும் எண்ணை எழுதுக.', '100', '100', '100 comes after 99.', '99 க்குப் பிறகு 100 வருகிறது.'),
+            q('multiple_choice', 'Which is an even number?', 'இரட்டை எண் எது?', '16', '16', '16 is divisible by 2.', '16 என்பது 2 ஆல் வகுபடும்.', ['13','15','16','19'], ['13','15','16','19'])
         ],
         Advanced: [
-            q('short_answer', 'Write the number name of 345.', '345 என்ற எண்ணின் பெயரை எழுதுக.', 'Three hundred and forty-five', 'முந்நூற்று நாற்பத்தைந்து', '345 is three hundred and forty-five.', '345 என்பது முந்நூற்று நாற்பத்தைந்து.'),
-            q('multiple_choice', 'What is the place value of 6 in 468?', '468 என்ற எண்ணில் 6 இன் இடமதிப்பு என்ன?', '60', '60', '6 is in the tens place.', '6 பத்துகள் இடத்தில் உள்ளது.', ['6','60','600','6000'], ['6','60','600','6000']),
-            q('short_answer', 'Write the expanded form of 527.', '527 என்ற எண்ணின் விரிவாக்க வடிவத்தை எழுதுக.', '500 + 20 + 7', '500 + 20 + 7', '527 = 500 + 20 + 7.', '527 = 500 + 20 + 7.'),
-            q('multiple_choice', 'Which number has 8 hundreds, 3 tens and 2 ones?', '8 நூறுகள், 3 பத்துகள், 2 ஒன்றுகள் கொண்ட எண் எது?', '832', '832', '800 + 30 + 2 = 832.', '800 + 30 + 2 = 832.', ['823','832','382','238'], ['823','832','382','238']),
-            q('short_answer', 'Write the smallest three-digit number.', 'மிகச் சிறிய மூன்று இலக்க எண்ணை எழுதுக.', '100', '100', '100 is the smallest three-digit number.', '100 மிகச் சிறிய மூன்று இலக்க எண்.')
+            q('multiple_choice', 'What is the place value of 5 in 352?', '352 என்ற எண்ணில் 5 இன் இடமதிப்பு என்ன?', '50', '50', '5 is in the tens place.', '5 பத்துகள் இடத்தில் உள்ளது.', ['5','50','500','2'], ['5','50','500','2']),
+            q('short_answer', 'Write 406 in words.', '406 என்ற எண்ணை எழுத்துகளில் எழுதுக.', 'Four hundred and six', 'நானூற்று ஆறு', '406 is four hundred and six.', '406 என்பது நானூற்று ஆறு.'),
+            q('multiple_choice', 'Which number is between 599 and 601?', '599 மற்றும் 601 இடையில் வரும் எண் எது?', '600', '600', '600 comes between 599 and 601.', '599 மற்றும் 601 இடையில் 600 வருகிறது.', ['598','600','602','610'], ['598','600','602','610']),
+            q('short_answer', 'Write the expanded form of 245.', '245 என்ற எண்ணின் விரிவாக்க வடிவத்தை எழுதுக.', '200 + 40 + 5', '200 + 40 + 5', '245 = 200 + 40 + 5.', '245 = 200 + 40 + 5.'),
+            q('multiple_choice', 'How many hundreds are there in 700?', '700 இல் எத்தனை நூறுகள் உள்ளன?', '7', '7', '700 contains seven hundreds.', '700 இல் ஏழு நூறுகள் உள்ளன.', ['5','6','7','8'], ['5','6','7','8'])
         ]
     },
 
     // 6. NUMBER COMPARISON
     NUM_COMPARISON: {
         Beginner: [
-            q('multiple_choice', 'Which is greater: 5 or 3?', '5 மற்றும் 3 இவற்றில் பெரிய எது?', '5', '5', '5 is greater than 3.', '5 என்பது 3 ஐ விடப் பெரியது.', ['5','3'], ['5','3']),
-            q('multiple_choice', 'Which is smaller: 2 or 7?', '2 மற்றும் 7 இவற்றில் சிறியது எது?', '2', '2', '2 is smaller than 7.', '2 என்பது 7 ஐ விடச் சிறியது.', ['2','7'], ['2','7']),
-            q('short_answer', 'Fill in the correct symbol: 4 __ 6.', 'சரியான குறியீட்டை நிரப்புக: 4 __ 6.', '<', '<', '4 is less than 6.', '4 என்பது 6 ஐ விடச் சிறியது.'),
-            q('multiple_choice', 'Are 8 and 8 equal?', '8 மற்றும் 8 சமமா?', 'Yes', 'ஆம்', 'Both numbers are equal.', 'இரண்டு எண்களும் சமம்.', ['Yes','No'], ['ஆம்','இல்லை']),
-            q('short_answer', 'Fill in the correct symbol: 9 __ 3.', 'சரியான குறியீட்டை நிரப்புக: 9 __ 3.', '>', '>', '9 is greater than 3.', '9 என்பது 3 ஐ விடப் பெரியது.')
+            q('multiple_choice', 'Which number is bigger: 5 or 3?', '5 மற்றும் 3 இல் பெரிய எது?', '5', '5', '5 is greater than 3.', '5 என்பது 3 ஐ விடப் பெரியது.', ['3','5'], ['3','5']),
+            q('multiple_choice', 'Which number is smaller: 2 or 7?', '2 மற்றும் 7 இல் சிறியது எது?', '2', '2', '2 is smaller than 7.', '2 என்பது 7 ஐ விடச் சிறியது.', ['2','7'], ['2','7']),
+            q('multiple_choice', 'Fill in: 4 __ 4.', 'நிரப்புக: 4 __ 4.', '=', '=', 'Both numbers are equal.', 'இரண்டு எண்களும் சமம்.', ['>','<','='], ['>','<','=']),
+            q('multiple_choice', 'Which is the greatest number?', 'மிகப் பெரிய எண் எது?', '9', '9', '9 is the greatest.', '9 மிகப் பெரிய எண்.', ['2','5','9','4'], ['2','5','9','4']),
+            q('short_answer', 'Write the correct symbol: 6 __ 1.', 'சரியான குறியீட்டை எழுதுக: 6 __ 1.', '>', '>', '6 is greater than 1.', '6 என்பது 1 ஐ விடப் பெரியது.')
         ],
         Intermediate: [
-            q('multiple_choice', 'Which is greater: 45 or 54?', '45 மற்றும் 54 இவற்றில் பெரிய எது?', '54', '54', '54 is greater than 45.', '54 என்பது 45 ஐ விடப் பெரியது.', ['45','54'], ['45','54']),
-            q('short_answer', 'Fill in the symbol: 120 __ 102.', 'குறியீட்டை நிரப்புக: 120 __ 102.', '>', '>', '120 is greater than 102.', '120 என்பது 102 ஐ விடப் பெரியது.'),
-            q('multiple_choice', 'Which is the smallest: 36, 63, 26, 52?', '36, 63, 26, 52 இவற்றில் மிகச் சிறியது எது?', '26', '26', '26 is the smallest number.', '26 மிகச் சிறிய எண்.', ['36','63','26','52'], ['36','63','26','52']),
-            q('short_answer', 'Arrange in ascending order: 18, 12, 25.', 'ஏறுவரிசையில் எழுதுக: 18, 12, 25.', '12, 18, 25', '12, 18, 25', 'Ascending order starts with the smallest number.', 'ஏறுவரிசை சிறிய எண்ணில் தொடங்கும்.'),
-            q('multiple_choice', 'Which number is between 299 and 301?', '299 மற்றும் 301 இடையில் வரும் எண் எது?', '300', '300', '300 comes between 299 and 301.', '299 மற்றும் 301 இடையில் 300 வருகிறது.', ['298','300','302','310'], ['298','300','302','310'])
+            q('multiple_choice', 'Which number is greater: 45 or 54?', '45 மற்றும் 54 இல் பெரிய எது?', '54', '54', '54 is greater than 45.', '54 என்பது 45 ஐ விடப் பெரியது.', ['45','54'], ['45','54']),
+            q('short_answer', 'Fill in the correct symbol: 78 __ 87.', 'சரியான குறியீட்டை நிரப்புக: 78 __ 87.', '<', '<', '78 is smaller than 87.', '78 என்பது 87 ஐ விடச் சிறியது.'),
+            q('multiple_choice', 'Which is the smallest number?', 'மிகச் சிறிய எண் எது?', '125', '125', '125 is the smallest.', '125 மிகச் சிறிய எண்.', ['125','152','215','251'], ['125','152','215','251']),
+            q('short_answer', 'Arrange in ascending order: 30, 10, 20.', 'ஏறுவரிசையில் அமைக்கவும்: 30, 10, 20.', '10, 20, 30', '10, 20, 30', 'Ascending order is 10, 20, 30.', 'ஏறுவரிசை 10, 20, 30.'),
+            q('multiple_choice', 'Which number is equal to 5 tens?', '5 பத்துகளுக்குச் சமமான எண் எது?', '50', '50', '5 tens equal 50.', '5 பத்துகள் என்பது 50 ஆகும்.', ['5','15','50','500'], ['5','15','50','500'])
         ],
         Advanced: [
-            q('short_answer', 'Arrange in descending order: 456, 654, 546.', 'இறங்குவரிசையில் எழுதுக: 456, 654, 546.', '654, 546, 456', '654, 546, 456', 'Descending order starts with the largest number.', 'இறங்குவரிசை பெரிய எண்ணில் தொடங்கும்.'),
-            q('multiple_choice', 'Which is the greatest number: 1,205, 1,250, 1,025, 1,052?', '1,205, 1,250, 1,025, 1,052 இவற்றில் மிகப் பெரிய எது?', '1,250', '1,250', '1,250 is the greatest.', '1,250 மிகப் பெரிய எண்.', ['1,205','1,250','1,025','1,052'], ['1,205','1,250','1,025','1,052']),
-            q('short_answer', 'Fill in the symbol: 3,450 __ 3,405.', 'குறியீட்டை நிரப்புக: 3,450 __ 3,405.', '>', '>', '3,450 is greater than 3,405.', '3,450 என்பது 3,405 ஐ விடப் பெரியது.'),
-            q('multiple_choice', 'Which number is closest to 500?', '500 க்கு மிக அருகில் உள்ள எண் எது?', '498', '498', '498 is only 2 away from 500.', '498 என்பது 500 இலிருந்து 2 மட்டுமே வித்தியாசம்.', ['450','498','520','550'], ['450','498','520','550']),
-            q('short_answer', 'Arrange in ascending order: 1,025, 1,250, 1,052.', 'ஏறுவரிசையில் எழுதுக: 1,025, 1,250, 1,052.', '1,025, 1,052, 1,250', '1,025, 1,052, 1,250', 'Compare the hundreds, tens and ones.', 'நூறுகள், பத்துகள் மற்றும் ஒன்றுகளை ஒப்பிடுக.')
+            q('multiple_choice', 'Which is the greatest number?', 'மிகப் பெரிய எண் எது?', '999', '999', '999 is the greatest.', '999 மிகப் பெரிய எண்.', ['909','990','999','900'], ['909','990','999','900']),
+            q('short_answer', 'Compare 456 and 465 using the correct symbol.', '456 மற்றும் 465 ஐ சரியான குறியீட்டைப் பயன்படுத்தி ஒப்பிடுக.', '456 < 465', '456 < 465', '456 is smaller than 465.', '456 என்பது 465 ஐ விடச் சிறியது.'),
+            q('multiple_choice', 'Which number is closest to 500?', '500 க்கு மிக அருகில் உள்ள எண் எது?', '498', '498', '498 is two less than 500.', '498 என்பது 500 ஐ விட இரண்டு குறைவு.', ['450','498','520','550'], ['450','498','520','550']),
+            q('short_answer', 'Arrange in descending order: 345, 543, 435.', 'இறங்குவரிசையில் அமைக்கவும்: 345, 543, 435.', '543, 435, 345', '543, 435, 345', 'Descending order is 543, 435, 345.', 'இறங்குவரிசை 543, 435, 345.'),
+            q('multiple_choice', 'Which statement is correct?', 'சரியான கூற்று எது?', '650 > 605', '650 > 605', '650 is greater than 605.', '650 என்பது 605 ஐ விடப் பெரியது.', ['650 < 605','650 > 605','650 = 605','605 > 650'], ['650 < 605','650 > 605','650 = 605','605 > 650'])
         ]
     },
-
-    // 7. ADDITION
+        // 7. ADDITION
     NUM_ADDITION: {
         Beginner: [
             q('short_answer', 'What is 2 + 3?', '2 + 3 எவ்வளவு?', '5', '5', '2 + 3 = 5.', '2 + 3 = 5.'),
@@ -230,131 +229,111 @@ const questionBank = {
     }
 };
 
-// Get metric IDs from the database.
-const metricMap = db.prepare(`
-    SELECT id, code
-    FROM metrics
-    WHERE code IN (
-        'LIT_LETTER',
-        'LIT_WORD',
-        'LIT_FLUENCY',
-        'LIT_COMPREHENSION',
-        'NUM_RECOGNITION',
-        'NUM_COMPARISON',
-        'NUM_ADDITION',
-        'NUM_SUBTRACTION'
-    )
-`).all();
+// Seed the foundational question bank into Turso.
+async function seedFoundationalQuestions() {
+    let transaction;
 
-const metricIds = {};
+    try {
+        const metricCodes = Object.keys(questionBank);
+        const placeholders = metricCodes.map(() => '?').join(',');
 
-for (const metric of metricMap) {
-    metricIds[metric.code] = metric.id;
-}
+        const metricResult = await db.execute({
+            sql: `
+                SELECT id, code
+                FROM metrics
+                WHERE code IN (${placeholders})
+            `,
+            args: metricCodes
+        });
 
-// Insert questions without creating duplicates.
-const insertQuestion = db.prepare(`
-    INSERT INTO foundational_questions (
-        metric_id,
-        difficulty,
-        question_type,
-        question_en,
-        question_ta,
-        instructions_en,
-        instructions_ta,
-        options_en,
-        options_ta,
-        correct_answer_en,
-        correct_answer_ta,
-        explanation_en,
-        explanation_ta,
-        marks
-    )
-    SELECT
-        @metric_id,
-        @difficulty,
-        @question_type,
-        @question_en,
-        @question_ta,
-        @instructions_en,
-        @instructions_ta,
-        @options_en,
-        @options_ta,
-        @correct_answer_en,
-        @correct_answer_ta,
-        @explanation_en,
-        @explanation_ta,
-        1
-    WHERE NOT EXISTS (
-        SELECT 1
-        FROM foundational_questions
-        WHERE metric_id = @metric_id
-          AND difficulty = @difficulty
-          AND question_en = @question_en
-    )
-`);
+        const metricIds = {};
 
-const seedTransaction = db.transaction(() => {
-    let inserted = 0;
-    let skipped = 0;
-
-    for (const [code, difficultyGroups] of Object.entries(questionBank)) {
-        const metricId = metricIds[code];
-
-        if (!metricId) {
-            throw new Error(`Metric not found in database: ${code}`);
+        for (const metric of metricResult.rows) {
+            metricIds[metric.code] = metric.id;
         }
 
-        for (const [difficulty, questions] of Object.entries(difficultyGroups)) {
-            for (const question of questions) {
-                const result = insertQuestion.run({
-                    metric_id: metricId,
-                    difficulty,
-                    question_type: question.type,
-                    question_en: question.en,
-                    question_ta: question.ta,
-                    instructions_en: question.instructionsEn,
-                    instructions_ta: question.instructionsTa,
-                    options_en: question.optionsEn
-                        ? JSON.stringify(question.optionsEn)
-                        : null,
-                    options_ta: question.optionsTa
-                        ? JSON.stringify(question.optionsTa)
-                        : null,
-                    correct_answer_en: question.answerEn,
-                    correct_answer_ta: question.answerTa,
-                    explanation_en: question.explanationEn,
-                    explanation_ta: question.explanationTa
-                });
+        for (const code of metricCodes) {
+            if (!metricIds[code]) {
+                throw new Error(`Metric not found in database: ${code}`);
+            }
+        }
 
-                if (result.changes > 0) {
-                    inserted++;
-                } else {
-                    skipped++;
+        transaction = await db.transaction('write');
+
+        const insertSql = `
+            INSERT INTO foundational_questions (
+                metric_id, difficulty, question_type,
+                question_en, question_ta,
+                instructions_en, instructions_ta,
+                options_en, options_ta,
+                correct_answer_en, correct_answer_ta,
+                explanation_en, explanation_ta, marks
+            )
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM foundational_questions
+                WHERE metric_id = ?
+                  AND difficulty = ?
+                  AND question_en = ?
+            )
+        `;
+
+        let inserted = 0;
+        let skipped = 0;
+
+        for (const [code, difficultyGroups] of Object.entries(questionBank)) {
+            const metricId = metricIds[code];
+
+            for (const [difficulty, questions] of Object.entries(difficultyGroups)) {
+                for (const question of questions) {
+                    const result = await transaction.execute({
+                        sql: insertSql,
+                        args: [
+                            metricId,
+                            difficulty,
+                            question.type,
+                            question.en,
+                            question.ta,
+                            question.instructionsEn,
+                            question.instructionsTa,
+                            question.optionsEn ? JSON.stringify(question.optionsEn) : null,
+                            question.optionsTa ? JSON.stringify(question.optionsTa) : null,
+                            question.answerEn,
+                            question.answerTa,
+                            question.explanationEn,
+                            question.explanationTa,
+                            metricId,
+                            difficulty,
+                            question.en
+                        ]
+                    });
+
+                    if (Number(result.rowsAffected) > 0) inserted++;
+                    else skipped++;
                 }
             }
         }
+
+        await transaction.commit();
+        transaction = null;
+
+        console.log('Foundational question seeding done!');
+        console.log(`New questions inserted: ${inserted}`);
+        console.log(`Existing questions skipped: ${skipped}`);
+
+    } catch (error) {
+        if (transaction) {
+            try {
+                await transaction.rollback();
+            } catch (rollbackError) {
+                console.error('Seed transaction rollback error:', rollbackError);
+            }
+        }
+
+        console.error('Error seeding foundational questions:', error);
+        process.exitCode = 1;
     }
-
-    return { inserted, skipped };
-});
-
-try {
-    const result = seedTransaction();
-
-    console.log('------------------------------------');
-    console.log('Foundational question seeding done!');
-    console.log(`New questions inserted: ${result.inserted}`);
-    console.log(`Existing questions skipped: ${result.skipped}`);
-    console.log('Expected question bank: 120 questions');
-    console.log('Skills: 8');
-    console.log('Difficulty levels: 3');
-    console.log('Questions per skill per level: 5');
-    console.log('Languages: English and Tamil');
-    console.log('------------------------------------');
-} catch (error) {
-    console.error('Error seeding foundational questions:', error.message);
-} finally {
-    db.close();
 }
 
+seedFoundationalQuestions();

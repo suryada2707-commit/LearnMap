@@ -1,3 +1,4 @@
+
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const db = require('../database/db');
@@ -27,12 +28,18 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        const existingStaff = db.prepare(`
-            SELECT id FROM staff
-            WHERE email = ? OR staff_id = ?
-        `).get(email.trim().toLowerCase(), staffId.trim());
+        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedStaffId = staffId.trim();
 
-        if (existingStaff) {
+        const existingStaff = await db.execute({
+            sql: `
+                SELECT id FROM staff
+                WHERE email = ? OR staff_id = ?
+            `,
+            args: [normalizedEmail, normalizedStaffId]
+        });
+
+        if (existingStaff.rows.length > 0) {
             return res.status(409).json({
                 message: 'Email or Staff ID already registered.'
             });
@@ -40,22 +47,25 @@ router.post('/register', async (req, res) => {
 
         const passwordHash = await bcrypt.hash(password, 10);
 
-        db.prepare(`
-            INSERT INTO staff (
-                staff_name,
-                staff_id,
-                email,
-                school_name,
-                password_hash
-            )
-            VALUES (?, ?, ?, ?, ?)
-        `).run(
-            staffName.trim(),
-            staffId.trim(),
-            email.trim().toLowerCase(),
-            schoolName.trim(),
-            passwordHash
-        );
+        await db.execute({
+            sql: `
+                INSERT INTO staff (
+                    staff_name,
+                    staff_id,
+                    email,
+                    school_name,
+                    password_hash
+                )
+                VALUES (?, ?, ?, ?, ?)
+            `,
+            args: [
+                staffName.trim(),
+                normalizedStaffId,
+                normalizedEmail,
+                schoolName.trim(),
+                passwordHash
+            ]
+        });
 
         res.status(201).json({
             message: 'Staff registration successful!'
@@ -81,10 +91,15 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        const staff = db.prepare(`
-            SELECT * FROM staff
-            WHERE email = ?
-        `).get(email.trim().toLowerCase());
+        const result = await db.execute({
+            sql: `
+                SELECT * FROM staff
+                WHERE email = ?
+            `,
+            args: [email.trim().toLowerCase()]
+        });
+
+        const staff = result.rows[0];
 
         if (!staff) {
             return res.status(401).json({

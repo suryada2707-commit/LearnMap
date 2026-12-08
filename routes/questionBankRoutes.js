@@ -9,22 +9,23 @@ function isValidText(value) {
 }
 
 // GET ALL SUBJECTS
-router.get("/subjects", (req, res) => {
+router.get("/subjects", async (req, res) => {
     try {
-        const subjects = db.prepare(`
+        const result = await db.execute(`
             SELECT *
             FROM subjects
             ORDER BY domain, name
-        `).all();
+        `);
 
-        res.json(subjects);
+        res.json(result.rows);
     } catch (error) {
+        console.error("Get subjects error:", error);
         res.status(500).json({ error: error.message });
     }
 });
 
 // ADD SUBJECT
-router.post("/subjects", (req, res) => {
+router.post("/subjects", async (req, res) => {
     try {
         const { name, domain } = req.body;
 
@@ -35,22 +36,26 @@ router.post("/subjects", (req, res) => {
             });
         }
 
-        const result = db.prepare(`
-            INSERT INTO subjects (name, domain)
-            VALUES (?, ?)
-        `).run(name.trim(), domain);
+        const result = await db.execute({
+            sql: `
+                INSERT INTO subjects (name, domain)
+                VALUES (?, ?)
+            `,
+            args: [name.trim(), domain]
+        });
 
         res.status(201).json({
             message: "Subject added successfully.",
-            id: result.lastInsertRowid
+            id: Number(result.lastInsertRowid)
         });
     } catch (error) {
+        console.error("Add subject error:", error);
         res.status(400).json({ error: error.message });
     }
 });
 
 // GET CHAPTERS
-router.get("/chapters", (req, res) => {
+router.get("/chapters", async (req, res) => {
     try {
         const { grade, subject_id } = req.query;
 
@@ -96,14 +101,20 @@ router.get("/chapters", (req, res) => {
 
         sql += " ORDER BY c.grade, s.name, c.chapter_name";
 
-        res.json(db.prepare(sql).all(...params));
+        const result = await db.execute({
+            sql,
+            args: params
+        });
+
+        res.json(result.rows);
     } catch (error) {
+        console.error("Get chapters error:", error);
         res.status(500).json({ error: error.message });
     }
 });
 
 // ADD CHAPTER
-router.post("/chapters", (req, res) => {
+router.post("/chapters", async (req, res) => {
     try {
         const { grade, subject_id, chapter_name } = req.body;
 
@@ -117,22 +128,30 @@ router.post("/chapters", (req, res) => {
             });
         }
 
-        const result = db.prepare(`
-            INSERT INTO chapters (grade, subject_id, chapter_name)
-            VALUES (?, ?, ?)
-        `).run(Number(grade), Number(subject_id), chapter_name.trim());
+        const result = await db.execute({
+            sql: `
+                INSERT INTO chapters (grade, subject_id, chapter_name)
+                VALUES (?, ?, ?)
+            `,
+            args: [
+                Number(grade),
+                Number(subject_id),
+                chapter_name.trim()
+            ]
+        });
 
         res.status(201).json({
             message: "Chapter added successfully.",
-            id: result.lastInsertRowid
+            id: Number(result.lastInsertRowid)
         });
     } catch (error) {
+        console.error("Add chapter error:", error);
         res.status(400).json({ error: error.message });
     }
 });
 
 // GET CONCEPTS
-router.get("/concepts", (req, res) => {
+router.get("/concepts", async (req, res) => {
     try {
         const { chapter_id, grade, domain } = req.query;
 
@@ -191,14 +210,20 @@ router.get("/concepts", (req, res) => {
 
         sql += " ORDER BY ch.grade, ch.chapter_name, co.concept_name";
 
-        res.json(db.prepare(sql).all(...params));
+        const result = await db.execute({
+            sql,
+            args: params
+        });
+
+        res.json(result.rows);
     } catch (error) {
+        console.error("Get concepts error:", error);
         res.status(500).json({ error: error.message });
     }
 });
 
 // ADD CONCEPT
-router.post("/concepts", (req, res) => {
+router.post("/concepts", async (req, res) => {
     try {
         const {
             chapter_id,
@@ -215,32 +240,36 @@ router.post("/concepts", (req, res) => {
             });
         }
 
-        const result = db.prepare(`
-            INSERT INTO concepts (
-                chapter_id,
-                concept_name,
-                description,
-                existing_metric_code
-            )
-            VALUES (?, ?, ?, ?)
-        `).run(
-            Number(chapter_id),
-            concept_name.trim(),
-            description || null,
-            existing_metric_code || null
-        );
+        const result = await db.execute({
+            sql: `
+                INSERT INTO concepts (
+                    chapter_id,
+                    concept_name,
+                    description,
+                    existing_metric_code
+                )
+                VALUES (?, ?, ?, ?)
+            `,
+            args: [
+                Number(chapter_id),
+                concept_name.trim(),
+                description || null,
+                existing_metric_code || null
+            ]
+        });
 
         res.status(201).json({
             message: "Concept added successfully.",
-            id: result.lastInsertRowid
+            id: Number(result.lastInsertRowid)
         });
     } catch (error) {
+        console.error("Add concept error:", error);
         res.status(400).json({ error: error.message });
     }
 });
 
 // GET QUESTIONS
-router.get("/questions", (req, res) => {
+router.get("/questions", async (req, res) => {
     try {
         const { grade, concept_id, difficulty } = req.query;
 
@@ -304,7 +333,12 @@ router.get("/questions", (req, res) => {
 
         sql += " ORDER BY q.grade, co.concept_name, q.difficulty";
 
-        const questions = db.prepare(sql).all(...params);
+        const result = await db.execute({
+            sql,
+            args: params
+        });
+
+        const questions = result.rows;
 
         res.json(questions.map(question => ({
             ...question,
@@ -313,12 +347,13 @@ router.get("/questions", (req, res) => {
                 : []
         })));
     } catch (error) {
+        console.error("Get questions error:", error);
         res.status(500).json({ error: error.message });
     }
 });
 
 // ADD QUESTION
-router.post("/questions", (req, res) => {
+router.post("/questions", async (req, res) => {
     try {
         const {
             concept_id,
@@ -347,12 +382,17 @@ router.post("/questions", (req, res) => {
             });
         }
 
-        const concept = db.prepare(`
-            SELECT ch.grade
-            FROM concepts co
-            JOIN chapters ch ON co.chapter_id = ch.id
-            WHERE co.id = ?
-        `).get(Number(concept_id));
+        const conceptResult = await db.execute({
+            sql: `
+                SELECT ch.grade
+                FROM concepts co
+                JOIN chapters ch ON co.chapter_id = ch.id
+                WHERE co.id = ?
+            `,
+            args: [Number(concept_id)]
+        });
+
+        const concept = conceptResult.rows[0];
 
         if (!concept) {
             return res.status(404).json({
@@ -360,48 +400,52 @@ router.post("/questions", (req, res) => {
             });
         }
 
-        if (concept.grade !== Number(grade)) {
+        if (Number(concept.grade) !== Number(grade)) {
             return res.status(400).json({
                 error: "Question grade must match the concept grade."
             });
         }
 
-        const result = db.prepare(`
-            INSERT INTO questions (
-                concept_id,
-                grade,
+        const result = await db.execute({
+            sql: `
+                INSERT INTO questions (
+                    concept_id,
+                    grade,
+                    difficulty,
+                    question_type,
+                    question_text,
+                    options,
+                    correct_answer,
+                    explanation,
+                    marks
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `,
+            args: [
+                Number(concept_id),
+                Number(grade),
                 difficulty,
-                question_type,
-                question_text,
-                options,
-                correct_answer,
-                explanation,
-                marks
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(
-            Number(concept_id),
-            Number(grade),
-            difficulty,
-            question_type || "Short Answer",
-            question_text.trim(),
-            options ? JSON.stringify(options) : null,
-            correct_answer.trim(),
-            explanation || null,
-            marks === undefined ? 1 : Number(marks)
-        );
+                question_type || "Short Answer",
+                question_text.trim(),
+                options ? JSON.stringify(options) : null,
+                correct_answer.trim(),
+                explanation || null,
+                marks === undefined ? 1 : Number(marks)
+            ]
+        });
 
         res.status(201).json({
             message: "Question added successfully.",
-            id: result.lastInsertRowid
+            id: Number(result.lastInsertRowid)
         });
     } catch (error) {
+        console.error("Add question error:", error);
         res.status(400).json({ error: error.message });
     }
 });
 
 // DISABLE QUESTION (SOFT DELETE)
-router.patch("/questions/:id/disable", (req, res) => {
+router.patch("/questions/:id/disable", async (req, res) => {
     try {
         const id = Number(req.params.id);
 
@@ -411,13 +455,16 @@ router.patch("/questions/:id/disable", (req, res) => {
             });
         }
 
-        const result = db.prepare(`
-            UPDATE questions
-            SET is_active = 0
-            WHERE id = ?
-        `).run(id);
+        const result = await db.execute({
+            sql: `
+                UPDATE questions
+                SET is_active = 0
+                WHERE id = ?
+            `,
+            args: [id]
+        });
 
-        if (result.changes === 0) {
+        if (result.rowsAffected === 0) {
             return res.status(404).json({
                 error: "Question not found."
             });
@@ -427,6 +474,7 @@ router.patch("/questions/:id/disable", (req, res) => {
             message: "Question disabled successfully."
         });
     } catch (error) {
+        console.error("Disable question error:", error);
         res.status(500).json({ error: error.message });
     }
 });
